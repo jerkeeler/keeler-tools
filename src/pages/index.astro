@@ -103,7 +103,7 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
             <ToolCard tool={tool} />
         ))}
     </div>
-    <p id="pin-status" role="status"></p>
+    <p id="directory-status" role="status"></p>
     <div id="empty-state" class="py-16 text-center" hidden>
         <p>No tools match your search.</p>
         <button class="mt-3 text-brand underline underline-offset-4" id="clear-search">
@@ -121,19 +121,36 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
     const count = document.querySelector('#count')!;
     const empty = document.querySelector<HTMLElement>('#empty-state')!;
     const views = document.querySelectorAll<HTMLButtonElement>('[data-view]');
-    const pinStatus = document.querySelector('#pin-status')!;
+    const directoryStatus = document.querySelector('#directory-status')!;
+    const viewKey = 'keeler-tool-view';
     const pinKey = 'keeler-pinned-tools';
     const pinLimit = 10;
     const toolIds = new Set(cards.map((card) => card.dataset.id!));
     const pins = new Set<string>();
     let statusTimer: number;
 
-    function showPinStatus(message: string) {
+    function showStatus(message: string) {
         window.clearTimeout(statusTimer);
-        pinStatus.textContent = message;
+        directoryStatus.textContent = message;
         statusTimer = window.setTimeout(() => {
-            pinStatus.textContent = '';
+            directoryStatus.textContent = '';
         }, 3000);
+    }
+
+    function setView(value: string | null) {
+        const view = value === 'list' ? 'list' : 'grid';
+        grid.classList.toggle('list-view', view === 'list');
+        for (const button of views) {
+            button.setAttribute('aria-pressed', String(button.dataset.view === view));
+        }
+    }
+
+    function restoreView() {
+        try {
+            setView(localStorage.getItem(viewKey));
+        } catch {
+            // Keep the current view when the browser blocks storage.
+        }
     }
 
     function restorePins() {
@@ -154,7 +171,7 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
         const id = card.dataset.id!;
         const pinned = pins.has(id);
         if (!pinned && pins.size >= pinLimit) {
-            showPinStatus(`You can pin up to ${pinLimit} tools. Unpin one to add another.`);
+            showStatus(`You can pin up to ${pinLimit} tools. Unpin one to add another.`);
             return;
         }
 
@@ -164,11 +181,11 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
 
         try {
             localStorage.setItem(pinKey, JSON.stringify([...pins]));
-            showPinStatus(
+            showStatus(
                 `${card.dataset.title} ${pinned ? 'unpinned' : 'pinned'} · ${pins.size} of ${pinLimit}`
             );
         } catch {
-            showPinStatus('Could not save pins. Changes only apply to this page.');
+            showStatus('Could not save pins. Changes only apply to this page.');
         }
     }
 
@@ -206,6 +223,7 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
         focused?.focus();
     }
 
+    restoreView();
     restorePins();
     for (const card of cards) {
         card.querySelector('button')!.addEventListener('click', () => togglePin(card));
@@ -213,12 +231,14 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
     search.addEventListener('input', filterTools);
     sort.addEventListener('change', sortTools);
     window.addEventListener('storage', (event) => {
+        if (event.key === viewKey || event.key === null) restoreView();
         if (event.key === pinKey || event.key === null) restorePins();
     });
     window.addEventListener('pageshow', (event) => {
         filterTools();
-        if (event.persisted) restorePins();
-        else sortTools();
+        if (!event.persisted) return sortTools();
+        restoreView();
+        restorePins();
     });
     document.querySelector('#clear-search')!.addEventListener('click', () => {
         search.value = '';
@@ -240,8 +260,13 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
     });
     for (const button of views) {
         button.addEventListener('click', () => {
-            grid.classList.toggle('list-view', button.dataset.view === 'list');
-            views.forEach((view) => view.setAttribute('aria-pressed', String(view === button)));
+            const view = button.dataset.view!;
+            setView(view);
+            try {
+                localStorage.setItem(viewKey, view);
+            } catch {
+                showStatus('Could not save the view. Changes only apply to this page.');
+            }
         });
     }
 </script>
@@ -359,7 +384,7 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
         grid-template-columns: 1fr;
         gap: 0.75rem;
     }
-    #pin-status:not(:empty) {
+    #directory-status:not(:empty) {
         position: fixed;
         bottom: 1.5rem;
         left: 50%;
