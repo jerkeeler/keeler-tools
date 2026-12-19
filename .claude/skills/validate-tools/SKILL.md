@@ -13,7 +13,7 @@ Perform these checks and report any issues found:
 
 ### 1. File Existence Check
 
-- For each entry in `src/data/tools.ts`, verify the corresponding `.astro` file exists at `src/pages/tools/{id}.astro`
+- For each entry in `src/data/tools.ts`, verify exactly one page exists at `src/pages/tools/{id}.html` or the original `src/pages/tools/{id}.astro`
 
 ### 2. Service Worker Check
 
@@ -38,7 +38,7 @@ Perform these checks and report any issues found:
 
 1. **Read all source files**: Read `src/data/tools.ts`, `public/sw.js`, and `public/manifest.json`
 
-2. **List tool page files**: Use glob to find all `src/pages/tools/*.astro` files
+2. **List tool page files**: Check `src/pages/tools/*.{html,astro}`
 
 3. **Run each validation check**: Compare data across files
 
@@ -62,7 +62,7 @@ Perform these checks and report any issues found:
 ```
 Running validation checks...
 
-[PASS] All 4 tool .astro files exist
+[PASS] All 4 tool pages exist
 [PASS] All 4 tools registered in sw.js PRECACHE_URLS
 [FAIL] Missing manifest.json shortcut for: days-until-calculator
 [PASS] All tool IDs are valid kebab-case

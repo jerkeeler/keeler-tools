@@ -1,25 +1,36 @@
 # Keeler Tools
 
-Small browser-only tools that live at tools.keeler.dev. This repo is a playground for vibe coding and AI-assisted development in a fun, exploratory way.
+[Keeler Tools](https://tools.keeler.dev/) is my playground for AI coding agents. I give an agent a problem I want to solve and let it make the design and implementation decisions. I get a useful tool out of it, and I get to see what the models can do as they improve. I keep notes on what surprised me in [Learnings](https://tools.keeler.dev/learnings/).
 
-**Inspired by [Simon Willison's tools](https://tools.simonwillison.net/)** — a collection of beautifully simple, focused browser utilities.
+An 88-key piano needs room for a keyboard. A JSON formatter needs room for text. I want the agent to design each tool around the way someone will use it. The tools can look completely different and get as elaborate as they need to.
 
-## Project structure
+For new tools and redesigns, I ask for two things.
 
-- `src/pages/index.astro` is the hand-edited tool index.
-- `src/pages/tools/` holds one page per tool, isolated and browser-only.
-- `src/layouts/Layout.astro` is the shared layout and metadata (includes inlined critical CSS).
-- `tailwind.config.mjs` contains theme tokens (brand colors, fonts).
+- **One HTML file that works offline.** Keep the styles, scripts, and assets in the file. Use browser APIs and skip external dependencies.
+- **An easy way back to the [tool directory](https://tools.keeler.dev/).** The agent decides where the link belongs.
 
-## Commands
+[Simon Willison’s tools](https://tools.simonwillison.net/) inspired this project.
 
-All commands run from the repo root.
+## How the site fits together
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Astro builds the directory and Learnings page. It also publishes standalone HTML tools at the same URLs as the original Astro tools. The original tools keep their shared layout until I redesign them.
+
+- `src/pages/tools/<id>.html` holds a complete tool. Open the file directly to try it.
+- `src/data/tools.ts` supplies the cards and creation dates on `src/pages/index.astro`.
+- `src/data/learnings.ts` holds the notes on working with agents.
+
+See [AGENTS.md](./AGENTS.md) for the design brief, registration steps, and tests.
+
+## Run the site locally
+
+Use the Node version in `.node-version`. Run these commands from the repo root.
+
+| Command                                  | Action                                    |
+| :--------------------------------------- | :---------------------------------------- |
+| `npm ci`                                 | Install the versions in the lockfile      |
+| `npm run dev`                            | Start the site at `http://localhost:4321` |
+| `npm run build`                          | Build the static site in `dist/`          |
+| `npm run preview`                        | Preview the production build              |
+| `npx playwright install chromium webkit` | Install the test browsers                 |
+| `npm run test:visual`                    | Run desktop and mobile tests              |
+| `npm run format:check`                   | Check formatting                          |

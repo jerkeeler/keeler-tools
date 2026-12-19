@@ -10,7 +10,7 @@ Use this skill after completing a plan implementation to format code and create 
 ## Steps
 
 1. **Validate tools consistency**: Run `/validate-tools` checks to ensure:
-    - All tools.ts entries have corresponding .astro files
+    - Each tools.ts entry has a standalone .html page or an original .astro page
     - All tools are registered in sw.js PRECACHE_URLS
     - All tools have manifest.json shortcuts
     - If validation fails, warn the user and suggest running `/sync-pwa` to fix

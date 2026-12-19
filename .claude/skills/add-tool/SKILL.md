@@ -21,7 +21,7 @@ Example:
 
 ## What This Skill Creates/Updates
 
-1. **Creates** `src/pages/tools/{tool-id}.astro` - New tool page from template
+1. **Creates** `src/pages/tools/{tool-id}.html` - Standalone tool page
 2. **Updates** `src/data/tools.ts` - Adds entry to tools array
 3. **Updates** `public/sw.js` - Adds URL to PRECACHE_URLS and increments CACHE_VERSION
 4. **Updates** `public/manifest.json` - Adds shortcut entry
@@ -46,32 +46,9 @@ Convert title to kebab-case:
 
 ### 3. Create Tool Page
 
-Create `src/pages/tools/{tool-id}.astro` with this template:
+Follow the design brief in `AGENTS.md`. Build the complete tool in `src/pages/tools/{tool-id}.html`. Choose the layout, interactions, and visual identity that fit the problem. Make the tool as elaborate as needed.
 
-```astro
----
-import Layout from '../../layouts/Layout.astro';
-import ToolHeader from '../../components/ToolHeader.astro';
----
-
-<Layout title="{title} | Keeler Tools" description="{description}">
-    <ToolHeader title="{title}" description="{description}" tag="Utility" />
-    <main class="mx-auto max-w-4xl px-6 py-12">
-        <!-- Tool UI goes here -->
-        <div class="rounded-2xl bg-white p-8 shadow-xl">
-            <p class="text-gray-600">Tool implementation coming soon...</p>
-        </div>
-    </main>
-</Layout>
-
-<script>
-    // Client-side logic
-</script>
-
-<style>
-    /* Component-scoped styles */
-</style>
-```
+Inline the CSS, JavaScript, and assets. Use native browser APIs. The file must work offline without a shared layout, external dependencies, or network calls. Provide a visible, keyboard-accessible link to `/` that users can reach on desktop and mobile.
 
 ### 4. Add to tools.ts
 
@@ -137,6 +114,8 @@ test('visual: {tool-id}', async ({ page }) => {
 });
 ```
 
+Add tests for the main interaction and the link back to the directory. Verify the built HTML file works offline.
+
 ### 8. Generate Initial Baseline
 
 Run:
@@ -147,32 +126,8 @@ npm run test:visual:update -- --grep "{tool-id}"
 
 This creates the initial baseline screenshots for the new tool.
 
+Review the new screenshots and update the directory baselines for the added card.
+
 ### 9. Confirm Success
 
-Display summary:
-
-```
-Created new tool: {title}
-
-Files created:
-  - src/pages/tools/{tool-id}.astro
-  - tests/visual/{tool-id}.spec.ts
-  - tests/visual/{tool-id}.spec.ts-snapshots/ (baseline screenshots)
-
-Files updated:
-  - src/data/tools.ts (added entry)
-  - public/sw.js (added to PRECACHE_URLS, version now v12)
-  - public/manifest.json (added shortcut)
-
-Next steps:
-  1. Edit src/pages/tools/{tool-id}.astro to implement the tool
-  2. Run `npm run dev` to test
-  3. Run `/format-and-commit` when done
-```
-
-## Notes
-
-- The tool page is a starter template - you'll need to implement the actual functionality
-- Tool ID must be unique - check tools.ts first
-- Always use kebab-case for tool IDs
-- The "tag" in ToolHeader defaults to "Utility" - change as needed
+Report the tool URL, how the design fits the task, and which checks passed.
