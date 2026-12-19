@@ -32,6 +32,8 @@ Replace the `PRECACHE_URLS` array in `public/sw.js` with:
 ```javascript
 const PRECACHE_URLS = [
     '/',
+    '/aurora.webp',
+    '/fonts/space-grotesk.woff2',
     '/learnings/',
     // All tool URLs from tools.ts (with trailing slash)
     '/tools/sun-angle-compass/',
@@ -50,7 +52,7 @@ const PRECACHE_URLS = [
 
 **Important**:
 
-- Keep static URLs (/, /learnings/, OFFLINE_PAGE, favicon/icons)
+- Preserve all existing static URLs, including the directory artwork and font.
 - Add tool URLs in the order they appear in tools.ts
 - Use trailing slashes for tool URLs
 

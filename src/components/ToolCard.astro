@@ -20,7 +20,7 @@ const created = new Date(date).toLocaleDateString('en-US', {
 <a
     href={tool.path + '/'}
     class="tool-card"
-    style={{ '--accent': icon?.color ?? '#bd92ff' }}
+    style={{ '--icon-color': icon?.color ?? 'var(--color-brand)' }}
     data-title={tool.title}
     data-search={`${tool.title} ${tool.description}`.toLowerCase()}
 >
@@ -75,35 +75,35 @@ const created = new Date(date).toLocaleDateString('en-US', {
         gap: 1rem;
         padding: 1.5rem;
         border-radius: 1rem;
-        border: 1px solid #2b2a39;
+        border: 1px solid var(--edge);
         background:
             radial-gradient(
                 ellipse at top left,
-                color-mix(in srgb, var(--accent) 6%, transparent),
+                color-mix(in srgb, var(--icon-color) 7%, transparent),
                 transparent 64%
             ),
-            #16151f;
+            var(--surface);
         transition:
             border-color 180ms,
             background-color 180ms;
     }
     .tool-card:is(:hover, :focus-visible) {
-        border-color: color-mix(in srgb, var(--accent) 65%, transparent);
-        background-color: #1b1a26;
+        border-color: var(--color-brand);
+        background-color: #10243a;
     }
     .icon {
-        color: var(--accent);
-        filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 28%, transparent));
+        color: var(--icon-color);
+        filter: drop-shadow(0 0 10px color-mix(in srgb, currentColor 28%, transparent));
     }
     .arrow {
         grid-area: 1 / 2;
-        color: #918fa6;
+        color: #80b3cf;
         transition:
             color 180ms,
             transform 180ms;
     }
     .tool-card:is(:hover, :focus-visible) .arrow {
-        color: var(--accent);
+        color: var(--color-brand);
     }
     @media (prefers-reduced-motion: no-preference) {
         .tool-card:hover .arrow {
@@ -119,7 +119,7 @@ const created = new Date(date).toLocaleDateString('en-US', {
     }
     p {
         margin-top: 0.4rem;
-        color: #b4b2c7;
+        color: var(--copy);
         text-wrap: pretty;
         font-size: 0.9375rem;
         line-height: 1.5;
@@ -131,7 +131,7 @@ const created = new Date(date).toLocaleDateString('en-US', {
         font:
             0.8125rem/1.4 ui-monospace,
             monospace;
-        color: #9c9ab1;
+        color: var(--muted);
     }
     :global(.list-view) .tool-card {
         grid-template-columns: auto 1fr auto;

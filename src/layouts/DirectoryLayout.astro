@@ -111,13 +111,26 @@ const title = isHome ? heading : `${heading} | Keeler Tools`;
     }
     .directory {
         --display: 'Space Grotesk', system-ui, sans-serif;
-        --base: #0c0b14;
+        --base: #060d18;
+        --surface: #0e1929;
+        --edge: #23354b;
+        --muted: #99aec5;
+        --copy: #becfe1;
+        --glow: color-mix(in srgb, var(--color-brand) 25%, transparent);
         color-scheme: dark;
-        color: #faf9ff;
+        color: #f5faff;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
         background: var(--base);
+    }
+    .directory :global(:is(a, button, select):focus-visible) {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 4px;
+    }
+    .directory :global(::selection) {
+        background: var(--color-brand);
+        color: var(--base);
     }
     .wrap {
         width: min(88%, 72rem);
@@ -129,9 +142,9 @@ const title = isHome ? heading : `${heading} | Keeler Tools`;
         max-width: 108rem;
         margin-inline: auto;
         background:
-            linear-gradient(0deg, var(--base), transparent 18%, transparent 76%, #09061699),
-            linear-gradient(90deg, #0c0b14b8, #0c0b1499 32%, transparent 65%),
-            url('/sunset.webp') 75% 58% / cover;
+            linear-gradient(0deg, var(--base), transparent 18%, transparent 74%, #03091cd9),
+            linear-gradient(90deg, #060d18b8, #060d18a6 34%, transparent 63%),
+            url('/aurora.webp') 75% 58% / cover;
     }
     @media (min-width: 108rem) {
         .hero {
@@ -151,7 +164,7 @@ const title = isHome ? heading : `${heading} | Keeler Tools`;
         position: absolute;
         width: 2px;
         height: 2px;
-        color: #e2ccff;
+        color: #c9f5ff;
         box-shadow:
             6vw 5rem,
             23vw 4rem,
@@ -162,7 +175,7 @@ const title = isHome ? heading : `${heading} | Keeler Tools`;
     .stars::after {
         top: 2rem;
         left: 8%;
-        color: #ff91c7;
+        color: var(--color-brand);
     }
     @media (prefers-reduced-motion: no-preference) {
         .stars::before,
@@ -194,18 +207,19 @@ const title = isHome ? heading : `${heading} | Keeler Tools`;
         gap: 0.6rem;
         font-size: 0.9375rem;
         font-weight: 500;
-        text-shadow: 0 1px 5px #0c0b14;
+        text-shadow: 0 1px 5px var(--base);
     }
     .brand {
         font: 700 1.25rem var(--display);
         letter-spacing: -0.03em;
     }
     .brand svg {
-        color: #bd9aff;
+        color: var(--color-brand);
+        filter: drop-shadow(0 0 9px var(--glow));
     }
     header a:hover,
     footer a:hover {
-        color: #d1b5ff;
+        color: var(--color-brand);
     }
     .intro {
         padding-block: clamp(2.25rem, 3.8vw, 4rem) clamp(3.25rem, 5.6vw, 6rem);
@@ -218,23 +232,24 @@ const title = isHome ? heading : `${heading} | Keeler Tools`;
         letter-spacing: -0.05em;
     }
     h1 span {
-        color: #c19aff;
+        color: var(--color-brand);
+        text-shadow: 0 0 24px var(--glow);
     }
     .intro p {
-        color: #dedbed;
+        color: #d7e7fa;
         text-wrap: balance;
         margin-top: 0.875rem;
         font-size: clamp(1rem, 1.35vw, 1.1875rem);
     }
     footer {
-        border-top: 1px solid #262535;
+        border-top: 1px solid var(--edge);
         margin-top: 4rem;
         padding-block: 2rem;
-        color: #9c9ab1;
+        color: var(--muted);
         font-size: 0.875rem;
     }
     footer a {
-        color: #cec9e3;
+        color: #81e5ff;
     }
     @media (max-width: 64rem) {
         .intro p {
@@ -272,16 +287,25 @@ const title = isHome ? heading : `${heading} | Keeler Tools`;
             font-size: 0.9375rem;
         }
         .hero {
+            --sky-height: 74%;
             background:
-                linear-gradient(0deg, var(--base) 5%, transparent 31% 49%, var(--base) 74%),
-                linear-gradient(90deg, #0c0b14e8, #0c0b1485 48%, transparent 74%),
-                url('/sunset.webp') 71% bottom / auto 74% no-repeat;
+                linear-gradient(
+                    0deg,
+                    var(--base) 5%,
+                    transparent 31% 49%,
+                    var(--base) var(--sky-height)
+                ),
+                linear-gradient(90deg, #060d18ed, #060d18a0 53%, transparent 74%),
+                url('/aurora.webp') 71% bottom / auto var(--sky-height) no-repeat;
         }
         .intro.no-search {
             padding-bottom: 8rem;
         }
     }
     @media (max-width: 23rem) {
+        .hero {
+            --sky-height: 65%;
+        }
         .wrap {
             width: calc(100% - 1.75rem);
         }

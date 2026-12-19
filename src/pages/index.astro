@@ -105,7 +105,7 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
     </div>
     <div id="empty-state" class="py-16 text-center" hidden>
         <p>No tools match your search.</p>
-        <button class="mt-3 text-purple-300 underline underline-offset-4" id="clear-search">
+        <button class="mt-3 text-brand underline underline-offset-4" id="clear-search">
             Clear search
         </button>
     </div>
@@ -187,14 +187,17 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
         margin-top: 1.875rem;
         gap: 0.875rem;
         border-radius: 0.875rem;
-        background: #191826e6;
-        color: #aaa7bf;
-        border: 1px solid #49445b;
-        box-shadow: 0 4px 18px #07061640;
+        background: #0a192deb;
+        color: #a5bbd2;
+        border: 1px solid #32617e;
+        box-shadow: 0 4px 18px #02091355;
+    }
+    .search svg {
+        color: var(--color-brand);
     }
     .search:focus-within {
-        border-color: #c4a0ff;
-        box-shadow: 0 0 0 3px #c4a0ff24;
+        border-color: var(--color-brand);
+        box-shadow: 0 0 0 3px var(--glow);
     }
     input {
         flex: 1;
@@ -204,14 +207,14 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
         color: white;
     }
     input::placeholder {
-        color: #aaa7bf;
+        color: #a5bbd2;
     }
     kbd {
-        border: 1px solid #49465d;
+        border: 1px solid #30506a;
         padding: 0 0.5rem;
         border-radius: 0.35rem;
         font-size: 0.875rem;
-        background: #252435;
+        background: #132b43;
     }
     .search:focus-within kbd,
     .search:has(input:not(:placeholder-shown)) kbd {
@@ -225,15 +228,15 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
         letter-spacing: -0.04em;
     }
     #count {
-        background: #282338;
+        background: #0e3248;
         border-radius: 0.5rem;
         padding: 0.125rem 0.5rem;
         font: 600 0.875rem/1.4 var(--display);
-        color: #cab1ff;
+        color: var(--color-brand);
     }
     .sort {
         position: relative;
-        color: #cbc9da;
+        color: var(--copy);
     }
     select {
         appearance: none;
@@ -254,8 +257,8 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
     .views {
         display: flex;
         padding: 3px;
-        background: #15141f;
-        border: 1px solid #302e40;
+        background: var(--surface);
+        border: 1px solid var(--edge);
         border-radius: 0.7rem;
     }
     button {
@@ -264,15 +267,16 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
     .views button {
         padding: 0.5rem 0.625rem;
         border-radius: 0.48rem;
-        color: #9694aa;
+        color: var(--muted);
     }
     .views button:hover,
     .sort:hover {
         color: white;
     }
     .views [aria-pressed='true'] {
-        background: #363049;
-        color: #c8a8ff;
+        background: var(--color-brand);
+        color: var(--base);
+        box-shadow: 0 0 14px var(--glow);
     }
     #tool-grid {
         display: grid;

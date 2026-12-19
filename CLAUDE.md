@@ -16,7 +16,7 @@ npm run test:visual:update   # Update baseline screenshots
 
 ## Designing and registering tools
 
-Follow [AGENTS.md](./AGENTS.md) for the design brief and registration checklist. This is a playground for AI coding agents. Choose the design and interactions that fit each tool.
+Follow [AGENTS.md](./AGENTS.md) for the design brief and registration checklist. This is a playground for AI coding agents. Choose the design and interactions that fit each tool. Consider using Jeremy’s signature electric blue (`#24D1F8`) as an accent.
 
 Build new tools and full redesigns in one standalone `src/pages/tools/<id>.html` file with inline CSS, JavaScript, and assets. Use native browser APIs and include an easy-to-find link to `/`. Leave the original `.astro` tools in place for routine fixes.
 

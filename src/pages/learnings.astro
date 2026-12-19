@@ -58,18 +58,8 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZ
         margin: 2rem auto 0;
     }
     article {
-        --accent: #bd92ff;
         --space: clamp(1.25rem, 2.5vw, 2rem);
         scroll-margin-top: 1.5rem;
-    }
-    article:nth-child(4n + 2) {
-        --accent: #ffad69;
-    }
-    article:nth-child(4n + 3) {
-        --accent: #53e5c2;
-    }
-    article:nth-child(4n) {
-        --accent: #6abaff;
     }
     article + article {
         margin-top: 1.5rem;
@@ -78,29 +68,30 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZ
         display: flex;
         align-items: center;
         gap: 1.25rem;
-        color: var(--accent);
+        color: var(--color-brand);
         font:
             0.875rem/1.5 ui-monospace,
             monospace;
         white-space: nowrap;
     }
     time svg {
-        filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent));
+        filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-brand) 55%, transparent));
     }
     .entry {
         padding: var(--space);
-        border: 1px solid #2b2a39;
+        border: 1px solid var(--edge);
         border-radius: 1rem;
         background:
             radial-gradient(
                 ellipse at top left,
-                color-mix(in srgb, var(--accent) 6%, transparent),
+                color-mix(in srgb, var(--color-brand) 6%, transparent),
                 transparent 64%
             ),
-            #16151f;
+            var(--surface);
     }
     article:target .entry {
-        border-color: var(--accent);
+        border-color: var(--color-brand);
+        box-shadow: 0 0 24px var(--glow);
     }
     h2 {
         font: 650 clamp(1.375rem, 2.1vw, 1.75rem)/1.25 var(--display);
@@ -114,16 +105,16 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZ
         gap: 1rem;
     }
     h2 svg {
-        color: #9491ac;
+        color: #80b3cf;
         flex-shrink: 0;
     }
     h2 a:is(:hover, :focus-visible),
     h2 a:is(:hover, :focus-visible) svg {
-        color: var(--accent);
+        color: var(--color-brand);
     }
     p {
         margin-top: 0.875rem;
-        color: #c5c3d6;
+        color: var(--copy);
         line-height: 1.75;
         text-wrap: pretty;
     }
@@ -150,7 +141,11 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZ
             top: calc(var(--space) + 2.5rem);
             right: 10px;
             height: calc(100% - 1.375rem);
-            background: #343044;
+            background: linear-gradient(
+                var(--color-brand),
+                var(--glow) 25% 75%,
+                var(--color-brand)
+            );
             width: 1px;
         }
     }

@@ -1,6 +1,6 @@
 export const toolIcons: Record<string, { color: string; path: string }> = {
     'qr-code-creator': {
-        color: '#bd92ff',
+        color: 'var(--color-brand)',
         path: 'M1 1h8v8H1z M3 3v4h4V3z M4 4h2v2H4z M11 1h8v8h-8z M13 3v4h4V3z M14 4h2v2h-2z M1 11h8v8H1z M3 13v4h4v-4z M4 14h2v2H4z M11 11h3v3h-3z M16 11h3v2h-3z M14 14h3v3h-3z M17 17h2v2h-2z M11 16h2v3h-2z',
     },
     'json-formatter': {
@@ -12,7 +12,7 @@ export const toolIcons: Record<string, { color: string; path: string }> = {
         path: 'M0 9h2v3H0z M3 6h2v9H3z M6 2h2v16H6z M9 7h2v7H9z M12 4h2v12h-2z M15 7h2v6h-2z M18 9h2v2h-2z',
     },
     'mini-piano': {
-        color: '#6abaff',
+        color: '#9c9fff',
         path: 'M1 3h18v1h1v13h-1v1H1v-1H0V4h1z M3 5h2v7H4v5H3v-5H2V5z M7 5h2v7H8v5H7v-5H6V5z M11 5h1v12h-1z M15 5h2v7h-1v5h-1v-5h-1V5z',
     },
     'days-until-calculator': {

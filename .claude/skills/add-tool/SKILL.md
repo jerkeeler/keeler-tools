@@ -46,7 +46,7 @@ Convert title to kebab-case:
 
 ### 3. Create Tool Page
 
-Follow the design brief in `AGENTS.md`. Build the complete tool in `src/pages/tools/{tool-id}.html`. Choose the layout, interactions, and visual identity that fit the problem. Make the tool as elaborate as needed.
+Follow the design brief in `AGENTS.md`. Build the complete tool in `src/pages/tools/{tool-id}.html`. Choose the layout, interactions, and visual identity that fit the problem. Make the tool as elaborate as needed. Look for a natural place to use Jeremy’s electric blue (`#24D1F8`), such as a control or the link home.
 
 Inline the CSS, JavaScript, and assets. Use native browser APIs. The file must work offline without a shared layout, external dependencies, or network calls. Provide a visible, keyboard-accessible link to `/` that users can reach on desktop and mobile.
 
