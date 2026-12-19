@@ -103,6 +103,7 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
             <ToolCard tool={tool} />
         ))}
     </div>
+    <p id="pin-status" role="status"></p>
     <div id="empty-state" class="py-16 text-center" hidden>
         <p>No tools match your search.</p>
         <button class="mt-3 text-brand underline underline-offset-4" id="clear-search">
@@ -120,6 +121,56 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
     const count = document.querySelector('#count')!;
     const empty = document.querySelector<HTMLElement>('#empty-state')!;
     const views = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+    const pinStatus = document.querySelector('#pin-status')!;
+    const pinKey = 'keeler-pinned-tools';
+    const pinLimit = 10;
+    const toolIds = new Set(cards.map((card) => card.dataset.id!));
+    const pins = new Set<string>();
+    let statusTimer: number;
+
+    function showPinStatus(message: string) {
+        window.clearTimeout(statusTimer);
+        pinStatus.textContent = message;
+        statusTimer = window.setTimeout(() => {
+            pinStatus.textContent = '';
+        }, 3000);
+    }
+
+    function restorePins() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(pinKey) ?? '[]');
+            pins.clear();
+            for (const id of Array.isArray(saved) ? saved : []) {
+                if (toolIds.has(id)) pins.add(id);
+                if (pins.size === pinLimit) break;
+            }
+        } catch {
+            // Keep in-memory pins when the browser blocks storage.
+        }
+        sortTools();
+    }
+
+    function togglePin(card: HTMLElement) {
+        const id = card.dataset.id!;
+        const pinned = pins.has(id);
+        if (!pinned && pins.size >= pinLimit) {
+            showPinStatus(`You can pin up to ${pinLimit} tools. Unpin one to add another.`);
+            return;
+        }
+
+        if (pinned) pins.delete(id);
+        else pins.add(id);
+        sortTools();
+
+        try {
+            localStorage.setItem(pinKey, JSON.stringify([...pins]));
+            showPinStatus(
+                `${card.dataset.title} ${pinned ? 'unpinned' : 'pinned'} · ${pins.size} of ${pinLimit}`
+            );
+        } catch {
+            showPinStatus('Could not save pins. Changes only apply to this page.');
+        }
+    }
 
     function filterTools() {
         const query = search.value.trim().toLowerCase();
@@ -139,14 +190,35 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
         if (sort.value === 'title') {
             sorted.sort((a, b) => a.dataset.title!.localeCompare(b.dataset.title!));
         }
-        grid.replaceChildren(...sorted);
+        // Keep the selected sort order within each group.
+        const pinned = [];
+        const others = [];
+        for (const card of sorted) {
+            const button = card.querySelector('button')!;
+            const isPinned = pins.has(card.dataset.id!);
+            if (isPinned) pinned.push(card);
+            else others.push(card);
+            button.setAttribute('aria-pressed', String(isPinned));
+            button.title = isPinned ? 'Unpin' : 'Pin to top';
+        }
+        const focused = grid.querySelector<HTMLElement>(':focus-visible');
+        grid.replaceChildren(...pinned, ...others);
+        focused?.focus();
     }
 
+    restorePins();
+    for (const card of cards) {
+        card.querySelector('button')!.addEventListener('click', () => togglePin(card));
+    }
     search.addEventListener('input', filterTools);
     sort.addEventListener('change', sortTools);
-    window.addEventListener('pageshow', () => {
+    window.addEventListener('storage', (event) => {
+        if (event.key === pinKey || event.key === null) restorePins();
+    });
+    window.addEventListener('pageshow', (event) => {
         filterTools();
-        sortTools();
+        if (event.persisted) restorePins();
+        else sortTools();
     });
     document.querySelector('#clear-search')!.addEventListener('click', () => {
         search.value = '';
@@ -286,6 +358,21 @@ const sortedTools = [...tools].sort((a, b) => Date.parse(b.createdAt) - Date.par
     #tool-grid.list-view {
         grid-template-columns: 1fr;
         gap: 0.75rem;
+    }
+    #pin-status:not(:empty) {
+        position: fixed;
+        bottom: 1.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: calc(100% - 2rem);
+        padding: 0.75rem 1rem;
+        border: 1px solid #32617e;
+        border-radius: 0.75rem;
+        background: #0e3248;
+        box-shadow: 0 4px 18px #02091399;
+        font-size: 0.875rem;
+        pointer-events: none;
     }
     @media (max-width: 64rem) {
         #tool-grid {

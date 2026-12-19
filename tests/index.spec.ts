@@ -12,7 +12,10 @@ test('each tool links to its page and shows its creation date', async ({ page })
         const card = cards.filter({
             has: page.getByRole('heading', { name: tool.title, exact: true }),
         });
-        await expect(card).toHaveAttribute('href', tool.path + '/');
+        await expect(card.getByRole('link', { name: tool.title })).toHaveAttribute(
+            'href',
+            tool.path + '/'
+        );
         const date = card.locator('time');
         await expect(date).toBeVisible();
         await expect(date).toHaveAttribute('datetime', tool.createdAt.slice(0, 10));
@@ -64,4 +67,103 @@ test('sorting and switching views preserve the filtered tools and dates', async 
         'true'
     );
     await expect(titles).toHaveText(['Mini Piano']);
+});
+
+test('pins stay first across views, sorting, search and reloads', async ({ page, isMobile }) => {
+    const titles = page.locator('h3:visible');
+    const piano = page.getByRole('button', { name: 'Pin Mini Piano' });
+    const compass = page.getByRole('button', { name: 'Pin Sun Angle Compass' });
+    if (isMobile) {
+        await piano.tap();
+    } else {
+        await piano.press('Space');
+        await expect(piano).toBeFocused();
+    }
+    await expect(piano).toHaveAttribute('aria-pressed', 'true');
+    await expect(titles.first()).toHaveText('Mini Piano');
+
+    await page.getByRole('button', { name: 'List view' }).click();
+    await compass.click();
+    await expect(titles.nth(1)).toHaveText('Sun Angle Compass');
+    await page.getByRole('combobox').selectOption('oldest');
+    await expect(titles.first()).toHaveText('Sun Angle Compass');
+    await expect(titles.nth(1)).toHaveText('Mini Piano');
+    await page.getByRole('combobox').selectOption('title');
+    await page.getByRole('searchbox').fill('a');
+    await expect(titles.first()).toHaveText('Mini Piano');
+    await expect(titles.nth(1)).toHaveText('Sun Angle Compass');
+    await expect(titles.nth(2)).toHaveText('Anchor Alarm');
+    await page.getByRole('searchbox').clear();
+
+    await page.reload();
+    await expect(piano).toHaveAttribute('aria-pressed', 'true');
+    await expect(compass).toHaveAttribute('aria-pressed', 'true');
+    await piano.click();
+    await expect(titles.first()).toHaveText('Sun Angle Compass');
+    await page.reload();
+    await expect(piano).toHaveAttribute('aria-pressed', 'false');
+    await expect(titles.first()).toHaveText('Sun Angle Compass');
+    await expect(titles).toHaveCount(tools.length);
+});
+
+test('the eleventh pin requires unpinning another tool', async ({ page }) => {
+    // Extend the directory before Astro initializes while it has fewer than 11 tools.
+    await page.route('/', async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+        const extras = `<script>
+            const grid = document.querySelector('#tool-grid');
+            while (grid.childElementCount < 11) {
+                const card = grid.firstElementChild.cloneNode(true);
+                card.dataset.id = 'extra-' + grid.childElementCount;
+                grid.append(card);
+            }
+        </script>`;
+        await route.fulfill({ response, body: body.replace('</body>', extras + '</body>') });
+    });
+    await page.reload();
+    const unpinned = page.getByRole('button', { name: /^Pin /, pressed: false });
+    const pinned = page.getByRole('button', { name: /^Pin /, pressed: true });
+    for (let i = 0; i < 10; i++) await unpinned.first().click();
+    await expect(pinned).toHaveCount(10);
+    await unpinned.first().click();
+    await expect(page.getByRole('status')).toContainText('Unpin one');
+    await expect(pinned).toHaveCount(10);
+    await pinned.first().click();
+    await expect(pinned).toHaveCount(9);
+    await unpinned.last().click();
+    await page.reload();
+    await expect(pinned).toHaveCount(10);
+});
+
+test('tabs share pins and ignore duplicate or retired tool IDs', async ({ page, context }) => {
+    const other = await context.newPage();
+    await other.goto('/');
+    await other.evaluate(() => {
+        localStorage.setItem(
+            'keeler-pinned-tools',
+            JSON.stringify(['retired', 'mini-piano', 'mini-piano'])
+        );
+    });
+    await expect(page.locator('h3').first()).toHaveText('Mini Piano');
+    await page.getByRole('button', { name: 'Pin JSON Formatter' }).click();
+    await expect(page.getByRole('status')).toContainText('2 of 10');
+    await expect(other.locator('h3').first()).toHaveText('JSON Formatter');
+    await expect(other.locator('h3').nth(1)).toHaveText('Mini Piano');
+    await other.evaluate(() => localStorage.clear());
+    await expect(page.getByRole('button', { name: /^Pin /, pressed: true })).toHaveCount(0);
+});
+
+test('pins still work for this page when local storage is blocked', async ({ page }) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(window, 'localStorage', {
+            get() {
+                throw new DOMException('Storage blocked', 'SecurityError');
+            },
+        });
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Pin Mini Piano' }).click();
+    await expect(page.locator('h3').first()).toHaveText('Mini Piano');
+    await expect(page.getByRole('status')).toContainText('Could not save pins');
 });
