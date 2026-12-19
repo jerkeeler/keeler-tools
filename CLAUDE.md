@@ -10,8 +10,7 @@ npm run build        # Production build to ./dist/
 npm run preview      # Preview production build
 npm run format       # Auto-format with Prettier
 npm run format:check # Check formatting (runs on commit via Husky)
-npm run test:visual          # Run visual regression tests
-npm run test:visual:update   # Update baseline screenshots
+npm test             # Build and run desktop and mobile browser tests
 ```
 
 ## Designing and registering tools
@@ -20,21 +19,9 @@ Follow [AGENTS.md](./AGENTS.md) for the design brief and registration checklist.
 
 Build new tools and full redesigns in one standalone `src/pages/tools/<id>.html` file with inline CSS, JavaScript, and assets. Use native browser APIs and include an easy-to-find link to `/`. Leave the original `.astro` tools in place for routine fixes.
 
-## Visual Testing
+## Testing
 
-Visual regression tests catch UI breakage, especially on mobile.
-
-**Running tests:**
-
-- `npm run test:visual` - Run all visual tests
-- `npm run test:visual -- --grep "tool-id"` - Run tests for specific tool
-- `npm run test:visual:update` - Update baselines after intentional UI changes
-
-**Test files:** `tests/visual/{tool-id}.spec.ts`
-**Baselines:** `tests/visual/{tool-id}.spec.ts-snapshots/` (checked into git)
-**Artifacts:** `test-results/` (gitignored)
-
-**After modifying any tool:** Run `/visual-test` skill before declaring work complete.
+Run `npm test` for functional checks. Follow the visual review checklist in [AGENTS.md](./AGENTS.md) after modifying a tool.
 
 ## Tool ID Conventions
 

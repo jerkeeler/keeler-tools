@@ -10,8 +10,7 @@
         "prepare": "husky",
         "format": "prettier . --write",
         "format:check": "prettier . --check",
-        "test:visual": "playwright test",
-        "test:visual:update": "playwright test --update-snapshots"
+        "test": "npm run build && playwright test"
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.3.5",

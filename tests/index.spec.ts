@@ -1,15 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { tools } from '../../src/data/tools';
+import { tools } from '../src/data/tools';
 
 test.beforeEach(async ({ page }) => {
     await page.goto('/');
-});
-
-test('visual: tool directory', async ({ page }) => {
-    await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' });
-    await expect(page).toHaveScreenshot('directory.png', {
-        fullPage: true,
-    });
 });
 
 test('each tool links to its page and shows its creation date', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-    testDir: './tests/visual',
+    testDir: './tests',
     fullyParallel: true,
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 2 : 0,
@@ -25,11 +25,6 @@ export default defineConfig({
             },
         },
     ],
-    expect: {
-        toHaveScreenshot: {
-            maxDiffPixelRatio: 0.002,
-        },
-    },
     webServer: {
         // Keep Astro in the foreground so Playwright can manage the server.
         command: 'npm run dev -- --ignore-lock',

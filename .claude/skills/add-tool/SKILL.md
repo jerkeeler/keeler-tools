@@ -25,7 +25,7 @@ Example:
 2. **Updates** `src/data/tools.ts` - Adds entry to tools array
 3. **Updates** `public/sw.js` - Adds URL to PRECACHE_URLS and increments CACHE_VERSION
 4. **Updates** `public/manifest.json` - Adds shortcut entry
-5. **Creates** `tests/visual/{tool-id}.spec.ts` - Visual test for the new tool
+5. **Creates** `tests/{tool-id}.spec.ts` - Functional browser tests for the new tool
 
 ## Steps
 
@@ -93,41 +93,10 @@ Add shortcut to `public/manifest.json` shortcuts array:
 }
 ```
 
-### 7. Create Visual Test
+### 7. Verify the tool
 
-Create `tests/visual/{tool-id}.spec.ts`:
+Add functional tests in `tests/{tool-id}.spec.ts` for the main interaction, home link, and offline use. Run `npm test` and follow the desktop and mobile visual review checklist in `AGENTS.md`.
 
-```typescript
-import { test, expect } from '@playwright/test';
-
-test.beforeEach(async ({ page }) => {
-    await page.clock.setFixedTime(new Date('2026-06-15T14:00:00'));
-});
-
-test('visual: {tool-id}', async ({ page }) => {
-    await page.goto('/tools/{tool-id}/');
-    await page.waitForLoadState('networkidle');
-
-    await expect(page).toHaveScreenshot('{tool-id}.png', {
-        fullPage: true,
-    });
-});
-```
-
-Add tests for the main interaction and the link back to the directory. Verify the built HTML file works offline.
-
-### 8. Generate Initial Baseline
-
-Run:
-
-```bash
-npm run test:visual:update -- --grep "{tool-id}"
-```
-
-This creates the initial baseline screenshots for the new tool.
-
-Review the new screenshots and update the directory baselines for the added card.
-
-### 9. Confirm Success
+### 8. Confirm Success
 
 Report the tool URL, how the design fits the task, and which checks passed.

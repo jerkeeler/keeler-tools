@@ -1,4 +1,8 @@
 export const toolIcons: Record<string, { color: string; path: string }> = {
+    'bohemia-tides': {
+        color: 'var(--color-brand)',
+        path: 'M0 5h2V4h2V3h3v1h2v1h2V4h2V3h3v1h2v1h2v2h-3V6h-2V5h-1v1h-2v1H8V6H6V5H5v1H3v1H0z M0 10h2V9h2V8h3v1h2v1h2V9h2V8h3v1h2v1h2v2h-3v-1h-2v-1h-1v1h-2v1H8v-1H6v-1H5v1H3v1H0z M0 15h2v-1h2v-1h3v1h2v1h2v-1h2v-1h3v1h2v1h2v2h-3v-1h-2v-1h-1v1h-2v1H8v-1H6v-1H5v1H3v1H0z',
+    },
     'qr-code-creator': {
         color: 'var(--color-brand)',
         path: 'M1 1h8v8H1z M3 3v4h4V3z M4 4h2v2H4z M11 1h8v8h-8z M13 3v4h4V3z M14 4h2v2h-2z M1 11h8v8H1z M3 13v4h4v-4z M4 14h2v2H4z M11 11h3v3h-3z M16 11h3v2h-3z M14 14h3v3h-3z M17 17h2v2h-2z M11 16h2v3h-2z',

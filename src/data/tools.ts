@@ -9,6 +9,14 @@ export interface Tool {
 
 export const tools: Tool[] = [
     {
+        id: 'bohemia-tides',
+        title: 'Bohemia Bay Tides',
+        description: 'Explore high and low tides at Bohemia Bay Yacht Harbour in Maryland.',
+        path: '/tools/bohemia-tides',
+        createdAt: '2026-12-18T20:05:55-05:00',
+        emoji: '🌊',
+    },
+    {
         id: 'sun-angle-compass',
         title: 'Sun Angle Compass',
         description: "Track the sun's azimuth, elevation, and today's insolation curve.",

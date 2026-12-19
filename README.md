@@ -32,5 +32,5 @@ Use the Node version in `.node-version`. Run these commands from the repo root.
 | `npm run build`                          | Build the static site in `dist/`          |
 | `npm run preview`                        | Preview the production build              |
 | `npx playwright install chromium webkit` | Install the test browsers                 |
-| `npm run test:visual`                    | Run desktop and mobile tests              |
+| `npm test`                               | Run desktop and mobile browser tests      |
 | `npm run format:check`                   | Check formatting                          |
