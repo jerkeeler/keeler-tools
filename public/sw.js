@@ -1,7 +1,7 @@
 // Service Worker for Keeler Tools PWA
-// Version: 1.2.12
+// Version: 1.2.13
 
-const CACHE_VERSION = 'v23';
+const CACHE_VERSION = 'v24';
 const CACHE_NAME = `keeler-tools-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
 

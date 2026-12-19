@@ -214,3 +214,37 @@ test('estimates sunrise, sunset and lunar illumination offline in Maryland time'
     }
     await expect(page.locator('#lit')).toHaveAttribute('transform', 'scale(-1,1)');
 });
+
+test('shows moonrise and moonset for the selected Maryland date, including missing events', async ({
+    page,
+    context,
+}) => {
+    // USNO rise and set times for the marina, including the 23- and 25-hour days.
+    const samples = [
+        ['1976-02-29', '6:06 AM', '5:56 PM'],
+        ['2026-03-08', 'None', '9:34 AM'],
+        ['2026-06-15', '5:39 AM', '9:44 PM'],
+        ['2026-06-19', '10:43 AM', 'None'],
+        ['2026-06-22', '2:01 PM', '12:59 AM'],
+        ['2026-11-01', '11:25 PM', '1:12 PM'],
+        ['2076-12-19', '12:31 AM', '12:57 PM'],
+    ];
+    await context.setOffline(true);
+    await page.goto(new URL('../dist/tools/bohemia-tides/index.html', import.meta.url).href);
+    const date = page.getByLabel('Harbor date');
+    const moonrise = page.locator('#moonrise');
+    for (const [day, rise, set] of samples) {
+        await date.fill(day);
+        await expect(moonrise).toHaveText(rise);
+        await expect(page.locator('#moonset')).toHaveText(set);
+    }
+    await date.fill('2026-07-06');
+    await page.getByLabel('Harbor time').fill('23:30');
+    await expect(moonrise).toHaveText('None');
+    await expect(page.locator('#light')).toHaveText('Night');
+    await expect(page.locator('#phase')).toHaveText('Waning gibbous');
+    await page.getByRole('slider').press('PageUp');
+    await expect(date).toHaveValue('2026-07-07');
+    await expect(moonrise).toHaveText('12:06 AM');
+    await expect(page.locator('#moonset')).toHaveText('1:18 PM');
+});
