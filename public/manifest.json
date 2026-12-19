@@ -31,6 +31,18 @@
     "categories": ["utilities", "productivity"],
     "shortcuts": [
         {
+            "name": "Bohemia Bay Tides",
+            "short_name": "Bay Tides",
+            "description": "Check tide heights and times at Bohemia Bay Yacht Harbour.",
+            "url": "/tools/bohemia-tides/",
+            "icons": [
+                {
+                    "src": "/icon-192.png",
+                    "sizes": "192x192"
+                }
+            ]
+        },
+        {
             "name": "Random Picker",
             "short_name": "Random Picker",
             "description": "Can't decide? Let the universe choose for you.",

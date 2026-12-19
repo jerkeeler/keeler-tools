@@ -1,0 +1,129 @@
+import { expect, test } from '@playwright/test';
+
+const path = '/tools/bohemia-tides/';
+const now = new Date('2026-06-15T16:45:00Z');
+
+test.use({ timezoneId: 'America/Los_Angeles', reducedMotion: 'reduce' });
+
+test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(now);
+});
+
+test('visual: Bohemia Bay at the selected tide', async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveScreenshot('bohemia-tides.png', { fullPage: true, scale: 'css' });
+});
+
+test('follows Maryland time, selects tide events and returns home', async ({ page }) => {
+    await page.goto(path);
+    const date = page.getByLabel('Harbor date');
+    const time = page.getByLabel('Harbor time');
+    await expect(date).toHaveValue('2026-06-15');
+    await expect(time).toHaveValue('12:45');
+    await expect(page.locator('#direction')).toHaveText('Falling');
+    await expect(page.locator('#next')).toContainText('4h 47m');
+    await expect(page.locator('.event strong')).toHaveText([
+        '3:39 AM',
+        '10:30 AM',
+        '5:32 PM',
+        '11:09 PM',
+    ]);
+    await page.getByRole('button', { name: /High tide.*10:30 AM/ }).click();
+    await expect(time).toHaveValue('10:30');
+    await expect(page.locator('#feet')).toHaveText('2.98');
+    await expect(page.locator('#direction')).toHaveText('High tide');
+
+    const slider = page.getByRole('slider');
+    await slider.click();
+    await expect(time).toHaveValue(/^(11:5\d|12:0\d)$/);
+    await slider.press('Home');
+    await slider.press('ArrowRight');
+    await expect(time).toHaveValue('00:01');
+    await page.getByRole('button', { name: 'Previous day' }).click();
+    await expect(date).toHaveValue('2026-06-14');
+    await page.getByRole('button', { name: 'Next day' }).click();
+    await expect(date).toHaveValue('2026-06-15');
+    await page.clock.setFixedTime(new Date('2026-06-16T04:02:00Z'));
+    await page.getByRole('button', { name: 'Now' }).click();
+    await expect(time).toHaveValue('00:02');
+    await expect(date).toHaveValue('2026-06-16');
+    await page.getByRole('link', { name: 'Back to tools' }).click();
+    await expect(page).toHaveURL('/');
+});
+
+test('handles both Maryland clock changes', async ({ page }) => {
+    await page.goto(path);
+    const time = page.getByLabel('Harbor time');
+    const date = page.getByLabel('Harbor date');
+    const slider = page.getByRole('slider');
+    await date.fill('2026-03-08');
+    await time.fill('02:15');
+    await expect(page.getByRole('status')).toContainText('jump forward');
+    await expect(time).toHaveValue('03:15');
+    await expect(slider).toHaveAttribute('aria-valuemax', '1379');
+    await date.fill('2026-11-01');
+    await time.fill('01:30');
+    await expect(slider).toHaveAttribute('aria-valuemax', '1499');
+    await expect(page.locator('#zone')).toHaveText('EDT');
+    await slider.press('PageUp');
+    await expect(time).toHaveValue('01:30');
+    await expect(page.locator('#zone')).toHaveText('EST');
+});
+
+test('matches NOAA predictions and bounds day navigation offline', async ({ page, context }) => {
+    const file = new URL('../../dist/tools/bohemia-tides/index.html', import.meta.url);
+    const requests: string[] = [];
+    page.on('request', (request) => {
+        if (request.url() !== file.href) requests.push(request.url());
+    });
+    await context.setOffline(true);
+    await page.goto(file.href);
+    const date = page.getByLabel('Harbor date');
+    // NOAA CO-OPS predictions for station 8573903, local time, MLLW in feet.
+    const samples = [
+        ['1900-06-15', '11:00', 2.831],
+        ['1976-02-29', '09:00', 2.023],
+        ['2000-11-06', '11:00', 0.372],
+        ['2026-01-04', '05:00', -0.32],
+        ['2026-06-15', '10:00', 2.935],
+        ['2076-12-19', '14:00', 1.256],
+    ] as const;
+    for (const [day, time, feet] of samples) {
+        await date.fill(day);
+        await page.getByLabel('Harbor time').fill(time);
+        const predicted = Number(await page.locator('#feet').innerText());
+        expect(Math.abs(predicted - feet), day).toBeLessThan(0.025);
+    }
+    await date.fill('1900-01-01');
+    await expect(page.getByRole('button', { name: 'Previous day' })).toBeDisabled();
+    await date.fill('2099-12-31');
+    await expect(page.getByRole('button', { name: 'Next day' })).toBeDisabled();
+    await page.getByRole('slider').press('End');
+    await expect(page.getByLabel('Harbor time')).toHaveValue('23:59');
+    await expect(page.locator('#next')).toContainText(/tide in/);
+    await expect(page.getByRole('link', { name: 'Back to tools' })).toHaveAttribute('href', '/');
+    expect(requests).toEqual([]);
+});
+
+test('respects reduced motion, plays and pauses waves, and explains the station', async ({
+    page,
+}) => {
+    await page.goto(path);
+    const wavesMove = () =>
+        page.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
+            const before = canvas.toDataURL();
+            for (let frame = 0; frame < 5; frame++) {
+                await new Promise(requestAnimationFrame);
+            }
+            return canvas.toDataURL() !== before;
+        });
+    expect(await wavesMove()).toBe(false);
+    await page.getByRole('button', { name: 'Play animation' }).click();
+    await expect.poll(wavesMove).toBe(true);
+    await page.getByRole('button', { name: 'Pause animation' }).click();
+    expect(await wavesMove()).toBe(false);
+    await page.getByRole('button', { name: 'About tides' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Town Point Wharf');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+});

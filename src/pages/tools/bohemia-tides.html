@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#09182e" />
+        <title>Bohemia Bay Tides · Keeler Tools</title>
+        <style>
+            :root {
+                color-scheme: dark;
+                --blue: #63e4ff;
+                --line: #ffffff21;
+                --muted: #abbfd5;
+                --panel: #0e2037;
+                font:
+                    16px -apple-system,
+                    BlinkMacSystemFont,
+                    'Segoe UI',
+                    sans-serif;
+                background: #08172a;
+                color: #f6fbff;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body,
+            h1,
+            h2,
+            p {
+                margin: 0;
+            }
+            body {
+                background: linear-gradient(#0d213a, #08172a 70%);
+                min-height: 100vh;
+            }
+            button,
+            input,
+            a {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+            }
+            button,
+            input {
+                background: none;
+                border: 0;
+                padding: 0;
+                min-width: 0;
+            }
+            a {
+                text-decoration: none;
+            }
+            button,
+            a,
+            .control,
+            summary {
+                transition:
+                    background-color 0.2s,
+                    color 0.2s;
+            }
+            button:hover:not(:disabled),
+            .control:hover {
+                background-color: #ffffff0d;
+                color: white;
+            }
+            button:disabled {
+                opacity: 0.35;
+                cursor: default;
+            }
+            :focus-visible {
+                outline: 2px solid var(--blue);
+                outline-offset: 3px;
+            }
+            svg {
+                display: block;
+                flex: none;
+                fill: none;
+                stroke: currentColor;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                stroke-width: 1.7;
+            }
+            .icon {
+                width: 19px;
+                height: 19px;
+            }
+            main,
+            nav {
+                width: min(1096px, 89%);
+                margin: auto;
+                position: relative;
+            }
+            #bay {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: calc(var(--hero) + 110px);
+                pointer-events: none;
+            }
+            body {
+                --hero: clamp(356px, 44vh, 475px);
+            }
+            nav,
+            nav a,
+            nav button,
+            .level,
+            .location,
+            .toolbar,
+            h2,
+            .controls,
+            .control,
+            .control button,
+            #now,
+            .event,
+            .event-name,
+            footer {
+                display: flex;
+                align-items: center;
+            }
+            nav {
+                height: 76px;
+                gap: 12px;
+                font-size: 14px;
+                font-weight: 500;
+                color: #e4ecfa;
+            }
+            nav a,
+            nav button {
+                gap: 9px;
+                min-height: 40px;
+                justify-content: center;
+            }
+            nav a {
+                margin-right: auto;
+            }
+            nav a:hover,
+            footer button:hover {
+                color: var(--blue);
+            }
+            nav button {
+                border: 1px solid #ffffff36;
+                border-radius: 24px;
+                background: #08172a33;
+                padding: 0 15px;
+            }
+            #motion {
+                width: 40px;
+                padding: 0;
+            }
+            #motion svg {
+                fill: currentColor;
+                stroke: none;
+            }
+            .hero {
+                height: calc(var(--hero) - 76px);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: flex-start;
+                padding-bottom: 18px;
+                text-shadow: 0 2px 18px #04142f55;
+            }
+            .location {
+                color: #98eaff;
+                font-size: 12px;
+                font-weight: 650;
+                letter-spacing: 2px;
+                gap: 7px;
+                text-transform: uppercase;
+            }
+            .location svg {
+                width: 16px;
+            }
+            h1 {
+                font:
+                    normal clamp(34px, 3.9vw, 53px)/1.14 Georgia,
+                    serif;
+                letter-spacing: -0.038em;
+                margin: 12px 0 14px;
+            }
+            .level {
+                gap: 20px;
+            }
+            #feet {
+                font-size: clamp(68px, 6.7vw, 88px);
+                line-height: 1.05;
+                letter-spacing: -0.058em;
+                font-weight: 550;
+                font-variant-numeric: tabular-nums;
+            }
+            .unit {
+                font-size: 32px;
+                font-weight: 400;
+                color: #e0edfc;
+                letter-spacing: -1px;
+                margin-left: -10px;
+                align-self: flex-end;
+                margin-bottom: 8px;
+            }
+            #trend {
+                display: flex;
+                gap: 7px;
+                align-items: center;
+                color: #79ecff;
+                font-weight: 600;
+                background: #07465ed9;
+                border: 1px solid #5de6ff55;
+                border-radius: 32px;
+                padding: 7px 13px;
+                font-size: 15px;
+            }
+            #trend.low {
+                background: #382f5dd9;
+                border-color: #c6b2ff66;
+                color: #e1d6ff;
+            }
+            #next {
+                color: #e5f1ff;
+                font-size: 16px;
+                margin-top: 16px;
+                line-height: 1.5;
+            }
+            #next strong {
+                font-weight: 600;
+                color: white;
+            }
+            #next span {
+                margin: 0 10px;
+                color: #b9cbe3;
+            }
+            .panel,
+            dialog {
+                background: linear-gradient(125deg, #10253dfc, #0c1c31fa);
+                border: 1px solid #a4c8ec31;
+                box-shadow: 0 12px 40px #0002;
+                border-radius: 22px;
+            }
+            .panel {
+                padding: 24px 30px 0;
+            }
+            .toolbar {
+                justify-content: space-between;
+                gap: 16px;
+            }
+            h2 {
+                font-size: 21px;
+                font-weight: 600;
+                letter-spacing: -0.025em;
+                gap: 11px;
+            }
+            h2 svg {
+                color: #24d1f8;
+                width: 26px;
+                height: 26px;
+            }
+            .controls {
+                font-size: 14px;
+                font-weight: 500;
+                gap: 10px;
+            }
+            .control,
+            #now {
+                height: 42px;
+                border: 1px solid #91abc947;
+                border-radius: 11px;
+                justify-content: center;
+            }
+            .control button {
+                height: 100%;
+                width: 37px;
+                justify-content: center;
+            }
+            .control .icon {
+                width: 17px;
+                color: #bcd0e7;
+            }
+            input {
+                font-variant-numeric: tabular-nums;
+                min-height: 36px;
+                font-weight: 500;
+                line-height: normal;
+            }
+            input::-webkit-calendar-picker-indicator {
+                cursor: pointer;
+                opacity: 0.85;
+            }
+            input::-webkit-datetime-edit {
+                padding: 0;
+            }
+            input::-webkit-date-and-time-value {
+                text-align: center;
+            }
+            input:focus-visible {
+                outline-offset: 0;
+            }
+            #date {
+                width: 139px;
+            }
+            #time {
+                width: 116px;
+            }
+            .clock {
+                padding: 0 12px;
+                gap: 5px;
+            }
+            #zone {
+                color: #b3c7dd;
+                font-size: 12px;
+            }
+            #now {
+                padding: 0 16px;
+                color: var(--blue);
+                border-color: #24d1f870;
+                background: #24d1f812;
+                gap: 8px;
+            }
+            #now:before {
+                content: '';
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: currentColor;
+            }
+            #now[aria-pressed='true']:before {
+                box-shadow: 0 0 9px currentColor;
+            }
+            #warning {
+                color: #ffcc9f;
+                text-align: right;
+                margin-top: 10px;
+                font-size: 14px;
+            }
+            #chart {
+                height: clamp(205px, 26vh, 290px);
+                margin: 12px 0 16px;
+                position: relative;
+            }
+            #plot {
+                width: 100%;
+                height: 100%;
+                overflow: visible;
+                stroke: none;
+            }
+            #plot text {
+                fill: var(--muted);
+                font-size: 12px;
+                font-variant-numeric: tabular-nums;
+            }
+            #plot #tag {
+                fill: #062437;
+                font-weight: 650;
+            }
+            #scrub {
+                position: absolute;
+                inset: 0 0 0 44px;
+                touch-action: pan-y;
+                cursor: crosshair;
+                border-radius: 8px;
+            }
+            #events {
+                display: flex;
+                border-top: 1px solid var(--line);
+                padding: 20px 0;
+            }
+            .event {
+                flex: 1;
+                justify-content: center;
+                gap: 12px;
+                line-height: 1.3;
+                padding: 6px 0;
+                text-align: left;
+                font-variant-numeric: tabular-nums;
+            }
+            .event + .event {
+                border-left: 1px solid var(--line);
+            }
+            .event-icon {
+                display: grid;
+                place-items: center;
+                width: 40px;
+                height: 40px;
+                background: #24d1f815;
+                color: #68e8fb;
+                border-radius: 50%;
+            }
+            .low .event-icon {
+                background: #af9bff18;
+                color: #c4afff;
+            }
+            .event-icon svg {
+                width: 23px;
+                height: 23px;
+            }
+            .event-name {
+                font-size: 13px;
+                color: #c0d0e3;
+                margin-bottom: 5px;
+            }
+            .event strong {
+                font-size: 17px;
+                font-weight: 550;
+            }
+            .event small {
+                font-weight: 400;
+                color: #b4c6dc;
+                font-size: 14px;
+                margin-left: 10px;
+            }
+            footer {
+                font-size: 13px;
+                color: #9eb3ca;
+                padding: 20px 2px 30px;
+                line-height: 1.6;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            footer button {
+                color: #c1d4e9;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+            dialog {
+                max-width: min(90%, 490px);
+                color: inherit;
+                padding: 28px;
+                font-size: 15px;
+            }
+            dialog::backdrop {
+                background: #010b1bbd;
+            }
+            dialog p {
+                line-height: 1.55;
+                margin-top: 16px;
+                color: #ceddee;
+            }
+            dialog button {
+                float: right;
+                font-size: 24px;
+                width: 34px;
+                border-radius: 50%;
+            }
+            @media (max-width: 950px) {
+                main,
+                nav {
+                    width: 92%;
+                }
+                .panel {
+                    padding: 19px 20px 0;
+                }
+                .event {
+                    gap: 7px;
+                }
+                .event small {
+                    display: block;
+                    margin: 3px 0 0;
+                }
+                .event strong {
+                    font-size: 16px;
+                }
+                .controls {
+                    gap: 6px;
+                }
+            }
+            @media (max-width: 800px) {
+                .toolbar {
+                    flex-wrap: wrap;
+                }
+                .controls {
+                    width: 100%;
+                }
+                .controls .control:first-child {
+                    flex: 1;
+                    justify-content: space-between;
+                }
+                h1 {
+                    font-size: clamp(28px, 4.6vw, 36px);
+                }
+                footer {
+                    display: block;
+                    text-align: center;
+                }
+            }
+            @media (max-width: 620px) {
+                body {
+                    --hero: 410px;
+                }
+                nav {
+                    height: 62px;
+                    gap: 8px;
+                    font-size: 13px;
+                }
+                nav button {
+                    min-height: 35px;
+                    padding: 0 11px;
+                    gap: 6px;
+                }
+                #motion {
+                    width: 35px;
+                }
+                .hero {
+                    height: calc(var(--hero) - 62px);
+                    padding: 24px 3px 0;
+                    justify-content: flex-start;
+                }
+                .location {
+                    font-size: 10px;
+                    letter-spacing: 1.6px;
+                }
+                h1 {
+                    font-size: clamp(23px, 6.95vw, 34px);
+                    margin: 9px 0 12px;
+                }
+                .level {
+                    gap: 16px;
+                }
+                #feet {
+                    font-size: 58px;
+                }
+                .unit {
+                    font-size: 24px;
+                    margin-bottom: 5px;
+                }
+                #trend {
+                    font-size: 13px;
+                    padding: 5px 10px;
+                }
+                #next {
+                    font-size: 14px;
+                    margin-top: 9px;
+                }
+                .panel {
+                    padding: 17px 14px 0;
+                    border-radius: 18px;
+                }
+                .toolbar {
+                    gap: 14px;
+                }
+                h2 {
+                    font-size: 18px;
+                }
+                h2 svg {
+                    width: 22px;
+                }
+                .controls {
+                    display: grid;
+                    grid-template-columns: 1fr auto;
+                    gap: 8px;
+                }
+                .controls .control:first-child {
+                    grid-column: 1/-1;
+                }
+                .control,
+                #now {
+                    height: 40px;
+                }
+                #now {
+                    padding: 0 21px;
+                }
+                #chart {
+                    height: 188px;
+                    margin: 10px 0;
+                }
+                #plot text {
+                    font-size: 11px;
+                }
+                #events {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    row-gap: 12px;
+                    padding: 15px 0;
+                }
+                .event {
+                    padding: 3px;
+                    justify-content: flex-start;
+                    gap: 10px;
+                }
+                .event:nth-child(odd) {
+                    border: 0;
+                }
+                .event:nth-child(even) {
+                    padding-left: 14px;
+                }
+                .event-icon {
+                    width: 34px;
+                    height: 34px;
+                }
+                .event-name,
+                .event small {
+                    font-size: 12px;
+                }
+                .event strong {
+                    font-size: 15px;
+                }
+                footer {
+                    font-size: 12px;
+                    padding-top: 14px;
+                }
+            }
+            @media (max-width: 360px) {
+                .event-icon {
+                    width: 26px;
+                    height: 26px;
+                }
+                .event {
+                    gap: 5px;
+                }
+                .event:nth-child(even) {
+                    padding-left: 8px;
+                }
+                #now {
+                    padding: 0 10px;
+                }
+                .clock {
+                    padding: 0 5px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="bay" aria-hidden="true"></canvas>
+        <nav>
+            <a href="/"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 12H4m7-7-7 7 7 7" /></svg
+                >Back to tools</a
+            >
+            <button id="motion" aria-label="Pause animation">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path id="motionIcon" />
+                </svg>
+            </button>
+            <button class="about">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v5m0-9v.5" /></svg
+                >About tides
+            </button>
+        </nav>
+        <main>
+            <section class="hero">
+                <p class="location">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z" />
+                        <circle cx="12" cy="10" r="2.5" /></svg
+                    >Bohemia River, Maryland
+                </p>
+                <h1>Bohemia Bay Yacht Harbour</h1>
+                <div class="level">
+                    <span id="feet"></span><span class="unit">ft</span>
+                    <span id="trend"
+                        ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path id="arrow" /></svg
+                        ><span id="direction"></span
+                    ></span>
+                </div>
+                <p id="next"></p>
+            </section>
+            <section class="panel" aria-labelledby="heading">
+                <div class="toolbar">
+                    <h2 id="heading">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M2 6q2.5 2 5 0t5 0 5 0 5 0M2 12q2.5 2 5 0t5 0 5 0 5 0M2 18q2.5 2 5 0t5 0 5 0 5 0"
+                            /></svg
+                        >Tide chart
+                    </h2>
+                    <div class="controls">
+                        <div class="control">
+                            <button id="prev" aria-label="Previous day">
+                                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                                    <path d="m15 6-6 6 6 6" />
+                                </svg>
+                            </button>
+                            <input
+                                id="date"
+                                type="date"
+                                aria-label="Harbor date"
+                                min="1900-01-01"
+                                max="2099-12-31"
+                                required
+                            />
+                            <button id="following" aria-label="Next day">
+                                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                                    <path d="m9 6 6 6-6 6" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="control clock">
+                            <input id="time" type="time" aria-label="Harbor time" required /><span
+                                id="zone"
+                            ></span>
+                        </div>
+                        <button id="now">Now</button>
+                    </div>
+                </div>
+                <p role="status" id="warning" hidden></p>
+                <div id="chart">
+                    <svg id="plot" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+                                <stop stop-color="#24d1f8" stop-opacity=".34" />
+                                <stop offset="1" stop-color="#24d1f8" stop-opacity=".015" />
+                            </linearGradient>
+                        </defs>
+                        <g id="grid"></g>
+                        <path id="area" fill="url(#fill)" />
+                        <path id="curve" stroke="#42dcff" stroke-width="2.8" />
+                        <g id="extremes"></g>
+                        <g id="cursor">
+                            <path id="guide" stroke="#b2eeff" stroke-dasharray="4 5" />
+                            <circle id="halo" r="13" fill="#4edfff" fill-opacity=".26" />
+                            <circle
+                                id="marker"
+                                r="6"
+                                fill="#fff"
+                                stroke="#24d1f8"
+                                stroke-width="3"
+                            />
+                            <g id="badge">
+                                <rect width="80" height="25" rx="7" fill="#64e4ff" />
+                                <text id="tag" x="40" y="17" text-anchor="middle"></text>
+                            </g>
+                        </g>
+                    </svg>
+                    <div
+                        id="scrub"
+                        role="slider"
+                        tabindex="0"
+                        aria-label="Tide chart time"
+                        aria-valuemin="0"
+                    ></div>
+                </div>
+                <div id="events"></div>
+            </section>
+            <footer>
+                <p>Estimates from <button class="about">NOAA Town Point Wharf · 8573903</button></p>
+                <p>Feet above mean lower low water (MLLW) · Not for navigation</p>
+            </footer>
+        </main>
+        <dialog aria-labelledby="about-title">
+            <form method="dialog"><button aria-label="Close">×</button></form>
+            <h2 id="about-title">About these tides</h2>
+            <p>
+                The nearest NOAA tide prediction station, Town Point Wharf (8573903), sits about 1.6
+                nautical miles from Bohemia Bay Yacht Harbour. Tide times and heights can differ at
+                the marina.
+            </p>
+            <p>
+                This tool uses 32 harmonic constituents from NOAA to estimate astronomical tides
+                from 1900 through 2099. It shows Maryland local time and heights in feet relative to
+                mean lower low water (MLLW) at the station.
+            </p>
+            <p>
+                These estimates use a fixed shoreline and sea level reference. They exclude wind,
+                storms, river runoff and long-term changes. They do not show observations or water
+                depth. Do not use them for navigation.
+            </p>
+            <p>
+                Drag the chart or select a high or low to change the time. Choose Now to follow the
+                current tide.
+            </p>
+        </dialog>
+        <script>
+            const byId = (id) => document.getElementById(id);
+            // NOAA CO-OPS 8573903, Town Point Wharf. Schureman, Special Publication 98, table 2.
+            // https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8573903/harcon.json?units=english
+            // https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8573903/datums.json?units=metric
+            // Schureman's mean longitudes in Julian centuries from 1899-12-31 noon GMT.
+            // Use the middle of the prediction year for the lunar node and perigee corrections.
+            function tideModel(year) {
+                const { cos, sin, atan2, hypot, acos, tan, PI } = Math;
+                const rad = PI / 180;
+                const epoch = Date.UTC(year, 0, 1);
+                const century = (epoch - Date.UTC(1899, 11, 31, 12)) / (36525 * 86400000);
+                const mid = century + 0.005;
+                const s = (270.434164 + 481267.8831 * century - 0.001133 * century ** 2) * rad;
+                const h = (279.696678 + 36000.768925 * century + 0.000303 * century ** 2) * rad;
+                const perigee = (c) => (334.329556 + 4069.034033 * c - 0.010325 * c ** 2) * rad;
+                const p = perigee(century);
+                const perihelion = (281.220833 + 1.719175 * century) * rad;
+                const node = (259.183275 - 1934.142008 * mid + 0.002078 * mid ** 2) * rad;
+                const i = acos(0.913694997 - 0.035692561 * cos(node));
+                const a = atan2(1.01883 * sin(node / 2), cos(node / 2));
+                const b = atan2(0.64412 * sin(node / 2), cos(node / 2));
+                const xi = node - a - b;
+                const nu = a - b;
+                const P = perigee(mid) - xi;
+                const fM = cos(i / 2) ** 4 / 0.9154;
+                const fO = (sin(i) * cos(i / 2) ** 2) / 0.38;
+                const fK = hypot(
+                    0.9469 * sin(2 * i) * cos(nu) + 0.3169,
+                    0.9469 * sin(2 * i) * sin(nu)
+                );
+                const fK2 = hypot(
+                    4.3631 * sin(i) ** 2 * cos(2 * nu) + 0.3172,
+                    4.3631 * sin(i) ** 2 * sin(2 * nu)
+                );
+                const l = 6 * tan(i / 2) ** 2;
+                const fL = fM * hypot(1 - l * cos(2 * P), l * sin(2 * P));
+                const R = atan2(l * sin(2 * P), 1 - l * cos(2 * P));
+                const q = atan2(sin(P), ((5 * cos(i) - 1) / (7 * cos(i) + 1)) * cos(P));
+                const f1 = fO * Math.sqrt(2.31 + 1.435 * cos(2 * P));
+                const solar = PI + h;
+                const m = solar - s + xi - nu;
+                const k =
+                    solar - PI / 2 - atan2(sin(2 * i) * sin(nu), sin(2 * i) * cos(nu) + 0.3347);
+                const o = solar - 2 * s + PI / 2 + 2 * xi - nu;
+                const k2 =
+                    2 * solar -
+                    atan2(sin(i) ** 2 * sin(2 * nu), sin(i) ** 2 * cos(2 * nu) + 0.0727);
+                // Amplitude (ft), phase lag (degrees GMT), speed (degrees/hour), argument and node factor.
+                const terms = [
+                    [0.984, 70.6, 28.984104, 2 * m, fM], // M2
+                    [0.144, 112.9, 30, 0, 1], // S2
+                    [0.18, 43.1, 28.43973, 2 * m - s + p, fM], // N2
+                    [0.2, 21.1, 15.041069, k, fK], // K1
+                    [0.036, 120.5, 57.96821, 4 * m, fM * fM], // M4
+                    [0.154, 37.8, 13.943035, o, fO], // O1
+                    [0.013, 196.8, 86.95232, 6 * m, fM ** 3], // M6
+                    [0.023, 299.3, 44.025173, 2 * m + k, fM * fK], // MK3
+                    [0.007, 224.9, 60, 0, 1], // S4
+                    [0.013, 98.6, 57.423832, 4 * m - s + p, fM * fM], // MN4
+                    [0.049, 40.1, 28.512583, 2 * m - s + 2 * h - p, fM], // NU2
+                    [0.023, 210.3, 27.968208, 2 * m - 2 * s + 2 * h, fM], // MU2
+                    [0.016, 34.8, 27.895355, 2 * m - 2 * s + 2 * p, fM], // 2N2
+                    [
+                        0.016,
+                        35.1,
+                        16.139101,
+                        solar + 2 * s - PI / 2 - 2 * xi - nu,
+                        (sin(i) * sin(i / 2) ** 2) / 0.0164,
+                    ], // OO1
+                    [0.023, 114.3, 29.455626, 2 * m + s - 2 * h + p + PI, fM], // LAM2
+                    [0.049, 317.9, 15, PI, 1], // S1
+                    [0.01, 112.7, 14.496694, m - PI / 2 + q, f1], // M1
+                    [0.01, 261.2, 15.5854435, solar + s - p - PI / 2 - nu, sin(2 * i) / 0.7214], // J1
+                    [0.105, 53.2, 0.0821373, 2 * h, 1], // SSA
+                    [0.354, 127.9, 0.0410686, h, 1], // SA
+                    [0.026, 10.2, 13.471515, o - s + 2 * h - p, fO], // RHO
+                    [0.02, 22.5, 13.398661, o - s + p, fO], // Q1
+                    [0.026, 99.1, 29.958933, -h + perihelion, 1], // T2
+                    [0.013, 320, 30.041067, h - perihelion + PI, 1], // R2
+                    [0.013, 185, 12.854286, o - 2 * s + 2 * p, fO], // 2Q1
+                    [0.079, 12.4, 14.958931, -h - PI / 2, 1], // P1
+                    [0.01, 11.8, 31.015896, -2 * m, fM], // 2SM2
+                    [0.013, 205.4, 43.47616, 3 * m, fM ** 1.5], // M3
+                    [0.121, 84.1, 29.528479, 2 * m + s - p + PI - R, fL], // L2
+                    [0.026, 296.3, 42.92714, 4 * m - k, fM * fM * fK], // 2MK3
+                    [0.049, 99.5, 30.082138, k2, fK2], // K2
+                    [0.013, 154.1, 58.984104, 2 * m, fM], // MS4
+                ].map(([amp, lag, speed, angle, f]) => [amp * f, angle - lag * rad, speed * rad]);
+                return (time) => {
+                    const elapsed = (time - epoch) / 3600000;
+                    let height = (1.267 - 0.884) / 0.3048; // MSL above MLLW, meters to feet
+                    for (const [amp, angle, speed] of terms)
+                        height += amp * cos(angle + speed * elapsed);
+                    return height;
+                };
+            }
+            const minute = 60000;
+            const hour = 60 * minute;
+            const day = 24 * hour;
+            const zone = 'America/New_York';
+            const local = new Intl.DateTimeFormat('en-CA', {
+                timeZone: zone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23',
+                timeZoneName: 'short',
+            });
+            const clock = new Intl.DateTimeFormat('en-US', {
+                timeZone: zone,
+                hour: 'numeric',
+                minute: '2-digit',
+            });
+            const dateInput = byId('date');
+            const timeInput = byId('time');
+            const slider = byId('scrub');
+            let chart,
+                selected,
+                live = true;
+
+            function harborTime(ms) {
+                const fields = Object.fromEntries(
+                    local.formatToParts(ms).map(({ type, value }) => [type, value])
+                );
+                return {
+                    date: [fields.year, fields.month, fields.day].join('-'),
+                    time: fields.hour + ':' + fields.minute,
+                    zone: fields.timeZoneName,
+                };
+            }
+
+            // Maryland switches offsets after midnight. Compute each midnight independently.
+            function midnight(utcDate) {
+                const standard = utcDate + 5 * hour;
+                return standard - Number(harborTime(standard).time.slice(0, 2)) * hour;
+            }
+
+            function tideEvents(height, start, end) {
+                const events = [];
+                const step = 10 * minute;
+                let before = height(start - 2 * step);
+                let value = height(start - step);
+                for (let t = start; t <= end + 12 * hour; t += step) {
+                    const after = height(t);
+                    const high = value > before;
+                    const rising = after > value;
+                    if (high !== rising) {
+                        // Refine each turning point to the nearest minute.
+                        let best = t - step;
+                        let feet = value;
+                        for (let ms = t - 2 * step; ms < t; ms += minute) {
+                            const sample = height(ms);
+                            if (high ? sample > feet : sample < feet) {
+                                best = ms;
+                                feet = sample;
+                            }
+                        }
+                        if (best >= start) events.push({ time: best, high, feet });
+                    }
+                    before = value;
+                    value = after;
+                }
+                return events;
+            }
+
+            function loadDay(date) {
+                const utcDate = Date.parse(date + 'T00:00:00Z');
+                const start = midnight(utcDate);
+                const end = midnight(utcDate + day);
+                const height = tideModel(new Date(utcDate).getUTCFullYear());
+                const events = tideEvents(height, start, end);
+                const today = events.filter((event) => event.time < end);
+                chart = { date, start, end, height, events, today };
+                byId('prev').disabled = date === dateInput.min;
+                byId('following').disabled = date === dateInput.max;
+                slider.setAttribute('aria-valuemax', (end - start) / minute - 1);
+                byId('events').replaceChildren(
+                    ...today.map((event) => {
+                        const button = document.createElement('button');
+                        button.className = event.high ? 'event' : 'event low';
+                        const label = event.high ? 'High tide' : 'Low tide';
+                        const stamp =
+                            clock.format(event.time) +
+                            (end - start > day ? ' ' + harborTime(event.time).zone : '');
+                        button.innerHTML = `<span class="event-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="${event.high ? 'M12 14V3m-4 4 4-4 4 4' : 'M12 3v11m-4-4 4 4 4-4'}M2 19q2.5 2 5 0t5 0 5 0 5 0"/></svg></span>
+        <span><span class="event-name">${label}</span><strong>${stamp}</strong><small>${formatFeet(event.feet)} ft</small></span>`;
+                        button.onclick = () => selectTime(event.time);
+                        return button;
+                    })
+                );
+                drawPlot();
+            }
+
+            function drawPlot() {
+                const { start, end, today, height } = chart;
+                const width = byId('plot').clientWidth;
+                const bottom = byId('plot').clientHeight - 30;
+                const left = 44,
+                    right = width - 18;
+                slider.style.right = width - right + 'px';
+                const levels = today.map((event) => event.feet).concat(height(start), height(end));
+                const low = Math.min(0, Math.floor(Math.min(...levels)));
+                const high = Math.max(2, Math.ceil(Math.max(...levels)));
+                const x = (time) => left + ((right - left) * (time - start)) / (end - start);
+                const y = (feet) => bottom - ((bottom - 40) * (feet - low)) / (high - low);
+                Object.assign(chart, { x, y, bottom, width });
+                let grid = '';
+                for (let n = low; n <= high; n++) {
+                    grid += `<path d="M${left} ${y(n)}H${right}" stroke="#a4c8ec30" stroke-dasharray="3 5"/>
+        <text x="0" y="${y(n) + 4}">${n} ft</text>`;
+                }
+                const step = width < 530 ? 6 : 3;
+                for (let n = 0; n <= 24; n += step) {
+                    const time = n === 0 ? start : end - (24 - n) * hour;
+                    grid += `<text x="${x(time)}" y="${bottom + 24}" text-anchor="middle">${n % 12 || 12} ${n < 12 || n === 24 ? 'AM' : 'PM'}</text>`;
+                }
+                byId('grid').innerHTML = grid;
+                let path = '';
+                for (let t = start; t <= end; t += 5 * minute) {
+                    path +=
+                        (t === start ? 'M' : 'L') + x(t).toFixed(2) + ' ' + y(height(t)).toFixed(2);
+                }
+                byId('curve').setAttribute('d', path);
+                byId('area').setAttribute('d', path + `V${bottom}H${left}Z`);
+                byId('extremes').innerHTML = today
+                    .map(
+                        (event) =>
+                            `<circle cx="${x(event.time)}" cy="${y(event.feet)}" r="4.4" stroke="${event.high ? '#6eeaff' : '#c5adff'}" stroke-width="2.5" fill="#14273c"/>`
+                    )
+                    .join('');
+            }
+
+            function formatFeet(feet) {
+                return (Math.abs(feet) < 0.005 ? 0 : feet).toFixed(2);
+            }
+
+            function showReading() {
+                const { start, height, events, x, y, width, bottom } = chart;
+                const feet = height(selected);
+                const current = events.find((event) => event.time === selected);
+                const next = events.find((event) => event.time > selected);
+                const rising = current ? current.high : next.high;
+                let direction = rising ? 'Rising' : 'Falling';
+                if (current) direction = current.high ? 'High tide' : 'Low tide';
+                const wait = (next.time - selected) / minute;
+                const remaining =
+                    (wait >= 60 ? Math.floor(wait / 60) + 'h ' : '') + (wait % 60) + 'm';
+                byId('feet').textContent = formatFeet(feet);
+                byId('direction').textContent = direction;
+                byId('trend').classList.toggle('low', !rising);
+                byId('arrow').setAttribute(
+                    'd',
+                    rising ? 'M4 19 19 4M7 4h12v12' : 'M4 5l15 15M7 20h12V8'
+                );
+                byId('next').innerHTML =
+                    `${next.high ? 'High' : 'Low'} tide in <strong>${remaining}</strong><span>·</span>${formatFeet(next.feet)} ft at ${clock.format(next.time)}`;
+                const px = x(selected),
+                    py = y(feet);
+                byId('guide').setAttribute('d', `M${px} 26V${bottom}`);
+                for (const id of ['marker', 'halo']) {
+                    byId(id).setAttribute('cx', px);
+                    byId(id).setAttribute('cy', py);
+                }
+                byId('badge').setAttribute(
+                    'transform',
+                    `translate(${Math.max(0, Math.min(width - 80, px - 40))},0)`
+                );
+                byId('tag').textContent = clock.format(selected);
+                slider.setAttribute('aria-valuenow', (selected - start) / minute);
+                slider.setAttribute(
+                    'aria-valuetext',
+                    `${clock.format(selected)} ${byId('zone').textContent}, ${formatFeet(feet)} feet, ${direction}`
+                );
+                setWaterLevel(feet);
+            }
+
+            function selectTime(ms, follow = false) {
+                selected = Math.floor(ms / minute) * minute;
+                live = follow;
+                const { date, time, zone } = harborTime(selected);
+                byId('warning').hidden = true;
+                byId('now').setAttribute('aria-pressed', live);
+                byId('zone').textContent = zone;
+                if (dateInput.value !== date) dateInput.value = date;
+                if (timeInput.value !== time) timeInput.value = time;
+                if (chart?.date !== date) loadDay(date);
+                showReading();
+            }
+
+            function warn(message) {
+                byId('warning').textContent = message;
+                byId('warning').hidden = false;
+            }
+
+            function editTime() {
+                if (!dateInput.validity.valid || !timeInput.validity.valid) {
+                    live = false;
+                    byId('now').setAttribute('aria-pressed', false);
+                    warn(
+                        'Enter a date from 1900 to 2099 and a valid time. The chart still shows the last selection.'
+                    );
+                    return;
+                }
+                const wallTime = dateInput.valueAsNumber + timeInput.valueAsNumber;
+                const matches = [wallTime + 4 * hour, wallTime + 5 * hour].filter(
+                    (ms) => harborTime(ms).time === timeInput.value
+                );
+                if (!matches.length) {
+                    selectTime(wallTime + 5 * hour);
+                    warn('The clocks jump forward in Maryland. Showing the time one hour later.');
+                    return;
+                }
+                selectTime(matches.includes(selected) ? selected : matches[0]);
+                if (matches.length === 2)
+                    warn('This hour occurs twice. Drag the chart to choose EDT or EST.');
+            }
+
+            dateInput.onchange = timeInput.onchange = editTime;
+            for (const [id, delta] of [
+                ['prev', -1],
+                ['following', 1],
+            ]) {
+                byId(id).onclick = () => {
+                    dateInput.valueAsNumber = Date.parse(chart.date) + delta * day;
+                    editTime();
+                };
+            }
+            byId('now').onclick = () => selectTime(Date.now(), true);
+            setInterval(() => {
+                if (live && Math.floor(Date.now() / minute) !== selected / minute)
+                    selectTime(Date.now(), true);
+            }, 1000);
+            function scrub(ms) {
+                selectTime(
+                    Math.max(
+                        chart.start,
+                        Math.min(chart.end - minute, Math.round(ms / minute) * minute)
+                    )
+                );
+            }
+            function drag(event) {
+                const rect = slider.getBoundingClientRect();
+                scrub(
+                    chart.start +
+                        ((event.clientX - rect.left) / rect.width) * (chart.end - chart.start)
+                );
+            }
+            slider.onpointerdown = (event) => {
+                slider.setPointerCapture(event.pointerId);
+                drag(event);
+            };
+            slider.onpointermove = (event) => {
+                if (slider.hasPointerCapture(event.pointerId)) drag(event);
+            };
+            slider.onkeydown = (event) => {
+                const times = {
+                    Home: chart.start,
+                    End: chart.end,
+                    PageUp: selected + hour,
+                    PageDown: selected - hour,
+                    ArrowLeft: selected - minute,
+                    ArrowDown: selected - minute,
+                    ArrowRight: selected + minute,
+                    ArrowUp: selected + minute,
+                };
+                if (Object.hasOwn(times, event.key)) {
+                    event.preventDefault();
+                    scrub(times[event.key]);
+                }
+            };
+            document
+                .querySelectorAll('.about')
+                .forEach(
+                    (button) =>
+                        (button.onclick = () => document.querySelector('dialog').showModal())
+                );
+            new ResizeObserver(() => {
+                drawPlot();
+                showReading();
+            }).observe(byId('chart'));
+            // Draw the still shoreline once, then sample it in rippling horizontal strips.
+            const canvas = byId('bay');
+            const sky = document.createElement('canvas');
+            const scene = canvas.getContext('2d');
+            const land = sky.getContext('2d');
+            const motion = byId('motion');
+            let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let width, horizon, depth, sunX, boatX, scale, ratio;
+            let ripples = [],
+                target = 0,
+                level = 0,
+                frame = 0,
+                seconds = 0,
+                previous = 0;
+
+            function paint(ctx, shape, color, stroke = 0) {
+                const path = new Path2D(shape);
+                if (stroke) {
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = stroke;
+                    ctx.stroke(path);
+                } else {
+                    ctx.fillStyle = color;
+                    ctx.fill(path);
+                }
+            }
+
+            function lighthouse(x, y) {
+                land.save();
+                land.translate(x, y);
+                land.scale(scale, scale);
+                paint(land, 'M-16 1 -9 -69H9L16 1Z', '#ffdab1');
+                paint(land, 'M-6 0 -3 -69H9L16 0Z', '#6c6076');
+                paint(land, 'M4 0 2 -69H9L16 0Z', '#282c48');
+                paint(land, 'M-12 -40H12L13 -25H-13Z M-14 -66H14L9 -60H-9Z', '#24243c');
+                paint(land, 'M-11 -66v-8H11v8M-7 -74v8M7 -74v8M-14 -66h28', '#191c37', 1.6);
+                paint(
+                    land,
+                    'M-8 -68v-13H8v13Z M-11 -81l11 -9 11 9Z M-1 -89v-7h2v7Z M-3 0v-13h6V0Z',
+                    '#131b33'
+                );
+                paint(land, 'M-6 -70v-10H5v10Z M-6 -48v-6h3v6Z M-8 -17v-5h3v5Z', '#ffcb78');
+                const beam = land.createLinearGradient(-135, 0, 0, 0);
+                beam.addColorStop(0, '#ffe89800');
+                beam.addColorStop(1, '#ffefa559');
+                paint(land, 'M0 -76 -140 -95 -140 -63Z', beam);
+                const glow = land.createRadialGradient(-3, -75, 1, -3, -75, 24);
+                glow.addColorStop(0, '#fffac8');
+                glow.addColorStop(0.24, '#ffc05099');
+                glow.addColorStop(1, '#ff9e2400');
+                land.fillStyle = glow;
+                land.fillRect(-29, -101, 52, 52);
+                paint(
+                    land,
+                    'M13 0v-18h32V0Z M10 -16l12 -12 13 12Z M22 -28h18l11 12H34Z M35 -26v-7h4v7Z',
+                    '#171d36'
+                );
+                paint(land, 'M18 -8v-5h4v5Z M30 -8v-5h3v5Z M37 -8v-5h3v5Z', '#ffbf78');
+                land.restore();
+            }
+
+            function landscape(random) {
+                const mobile = width <= 620;
+                const skyColor = land.createLinearGradient(0, 0, 0, horizon);
+                for (const [stop, color] of [
+                    [0, '#101f40'],
+                    [0.31, '#35436e'],
+                    [0.6, '#9d7590'],
+                    [0.83, '#f49986'],
+                    [1, '#ffc895'],
+                ]) {
+                    skyColor.addColorStop(stop, color);
+                }
+                land.fillStyle = skyColor;
+                land.fillRect(0, 0, width, horizon);
+                const sunY = horizon - 46 * scale;
+                const glow = land.createRadialGradient(sunX, sunY, 0, sunX, sunY, 260 * scale);
+                glow.addColorStop(0, '#ffdf90');
+                glow.addColorStop(0.32, '#ff996980');
+                glow.addColorStop(1, '#ff778000');
+                land.fillStyle = glow;
+                land.fillRect(0, 0, width, horizon);
+                for (let n = 0; n < width / 6; n++) {
+                    land.fillStyle = `rgba(236,244,255,${random() * 0.65})`;
+                    const size = random() * 1.5;
+                    land.fillRect(random() * width, random() * horizon * 0.6, size, size);
+                }
+                land.fillStyle = '#fff3c8';
+                land.beginPath();
+                land.arc(sunX, sunY, 31 * scale, 0, Math.PI * 2);
+                land.fill();
+                for (let n = 0; n < 36; n++) {
+                    const x = random() * width;
+                    const y = horizon - (12 + random() * 134) * scale;
+                    const size = (0.5 + random()) * scale;
+                    land.save();
+                    land.translate(x, y);
+                    land.scale(size, size * (random() + 0.2));
+                    paint(
+                        land,
+                        'M-124 2Q-87 1 -54 -1Q-25 -6 0 -4Q23 -13 44 -7L64 -5L80 -3L129 -1L32 0L-14 2Z',
+                        n % 3 ? '#7552792b' : '#ffc4a454'
+                    );
+                    land.restore();
+                }
+                for (const [x, y, size] of [
+                    [-94, -113, 1],
+                    [-138, -91, 0.69],
+                    [-64, -132, 0.6],
+                    [55, -83, 0.56],
+                    [79, -96, 0.82],
+                ]) {
+                    land.save();
+                    land.translate(sunX + x * scale, horizon + y * scale);
+                    land.scale(size * scale, size * scale);
+                    paint(land, 'M-11 -4Q-3 -4 0 0Q4 -5 12 -4Q4 -3 0 3Q-3 -2 -11 -4', '#372f4e');
+                    land.restore();
+                }
+                // Stagger the distant banks and the wooded point behind the light.
+                const lightX = mobile ? width * 0.87 : width * 0.857;
+                for (let layer = 0; layer < 3; layer++) {
+                    land.fillStyle = ['#766079', '#443d61', '#141e38'][layer];
+                    let crown = 0;
+                    for (let x = 0; x < width; x++) {
+                        const dx = (x - lightX) / scale;
+                        const hill =
+                            layer === 0
+                                ? 16 + 7 * Math.sin(x / 89) + 5 * Math.sin(x / 41)
+                                : layer === 1
+                                  ? 9 + 7 * Math.sin(x / 67) + Math.max(0, dx * 0.17)
+                                  : 11 +
+                                    Math.max(-12, Math.min(50, dx * 0.32)) +
+                                    3 * Math.sin(x / 15);
+                        const texture = layer === 2 && dx > 40 ? 18 : layer === 2 ? 4 : 3;
+                        crown = 0.82 * crown + 0.18 * random() * texture;
+                        const height = (hill + crown + random() * texture * 0.3) * scale;
+                        if (layer === 2 && dx < -75) continue;
+                        land.fillRect(x, horizon - height, 1, height + 1);
+                    }
+                }
+                lighthouse(lightX, horizon - 10 * scale);
+                for (let n = 0; n < 23; n++) {
+                    const x = width * random();
+                    land.fillStyle = n % 3 ? '#ffce87' : '#f88665';
+                    land.fillRect(x, horizon - random() * 6, 1 + random() * 2, 1.4);
+                }
+                const shade = mobile
+                    ? land.createLinearGradient(0, 80, 0, horizon)
+                    : land.createLinearGradient(0, 0, width * 0.7, 0);
+                shade.addColorStop(0, '#0b1e3aef');
+                shade.addColorStop(0.55, '#102445b8');
+                shade.addColorStop(1, '#17274700');
+                land.fillStyle = shade;
+                land.fillRect(0, 0, width, horizon);
+            }
+
+            function sailboat(t) {
+                scene.save();
+                scene.translate(boatX, horizon + 26 * scale + Math.sin(t * 1.6) * 1.4);
+                scene.scale(scale, scale);
+                scene.rotate(0.018 * Math.sin(1.25 * t));
+                const ink = '#101b31';
+                paint(
+                    scene,
+                    'M-46 -11Q-4 -7 47 -13L35 -2Q7 2 -37 -2Z M-20 -10L-15 -17H8L20 -10Z',
+                    ink
+                );
+                paint(scene, 'M-14 -14H6L9 -12H-15Z', '#ef986a');
+                paint(scene, 'M-3 -9V-111M-40 -10L-3 -105L43 -13M-5 -19L36 -22', ink, 1.2);
+                paint(scene, 'M-6 -100Q-21 -37 -40 -19Q-15 -23 -6 -18Z', '#29304a');
+                paint(scene, 'M-1 -105Q14 -81 36 -24Q21 -27 -1 -21Z', '#ffdab2');
+                paint(scene, 'M0 -100Q11 -77 27 -26L0 -21Z', '#e4a48e');
+                paint(scene, 'M-3 -110L-19 -106L-3 -104Z', '#e26656');
+                paint(scene, 'M-42 -9Q-6 -6 43 -11', '#d88968', 0.8);
+                scene.restore();
+            }
+
+            function water(t) {
+                const y = Math.round(horizon - level);
+                scene.drawImage(sky, 0, 0, width, horizon - level);
+                const base = scene.createLinearGradient(0, y, 0, y + depth);
+                base.addColorStop(0, '#7f6682');
+                base.addColorStop(0.28, '#2b4567');
+                base.addColorStop(0.8, '#0a203a');
+                base.addColorStop(1, '#08172a');
+                scene.fillStyle = base;
+                scene.fillRect(0, y, width, depth + 20);
+                for (let row = 0; row < depth; row += 2) {
+                    const f = row / depth;
+                    const shift =
+                        (3 + f * 28) *
+                        Math.sin(row * 1.8 + t * 1.8) *
+                        Math.sin(row * 0.4 - t * 0.75);
+                    const sample = Math.max(1, horizon - 3 - row * 0.85 + shift * 0.6);
+                    scene.globalAlpha = 0.78 * (1 - f) ** 2;
+                    scene.drawImage(
+                        sky,
+                        0,
+                        sample * ratio,
+                        width * ratio,
+                        2 * ratio,
+                        shift - 25,
+                        y + row,
+                        width + 50,
+                        2
+                    );
+                }
+                scene.globalAlpha = 1;
+                // Two wave trains cross at different speeds, with larger swells in the foreground.
+                for (let row = 0; row < 12; row++) {
+                    const f = (row / 12) ** 1.4;
+                    const baseY = y + 8 + f * depth;
+                    scene.globalAlpha = 0.23 * (1 - f);
+                    scene.fillStyle = '#071c39';
+                    scene.beginPath();
+                    for (let x = 0; x <= width + 6; x += 6) {
+                        const swell =
+                            Math.sin(x * 0.032 + row * 1.8 - t) +
+                            0.62 * Math.sin(x * 0.071 + row * 3 + t * 1.3);
+                        scene.lineTo(x, baseY + swell * (1 + f * 6));
+                    }
+                    scene.lineTo(width, baseY + 3 + f * 12);
+                    scene.lineTo(0, baseY + 3 + f * 12);
+                    scene.fill();
+                }
+                for (const { x, f, length, phase, bright } of ripples) {
+                    const offset = t * (1.5 - f * 0.6) + phase;
+                    const swell = Math.sin(offset);
+                    const py = y + f * depth + f * 4 * swell;
+                    const px = x + Math.cos(offset) * f * 18;
+                    const glint = Math.abs(px - sunX) < (25 + f * 68) * scale;
+                    const reflection =
+                        Math.abs(px - boatX) < (18 + 10 * Math.sin(phase)) * scale &&
+                        py > horizon + 20 * scale;
+                    scene.fillStyle = glint
+                        ? '#ffda93'
+                        : reflection
+                          ? '#091631'
+                          : bright
+                            ? '#94c6ef'
+                            : '#071831';
+                    scene.globalAlpha =
+                        (1 - f) *
+                        (0.62 + swell * 0.36) *
+                        (glint || reflection ? 0.9 : bright ? 0.32 : 0.68);
+                    const w = length * (0.8 + 0.3 * swell);
+                    scene.beginPath();
+                    scene.moveTo(px - w, py);
+                    scene.quadraticCurveTo(px, py - 1 - f * 3, px + w, py);
+                    scene.quadraticCurveTo(px, py + 1 + f * 3, px - w, py);
+                    scene.fill();
+                }
+                scene.globalAlpha = 1;
+                sailboat(t);
+            }
+
+            function animate(now) {
+                if (previous && now - previous < 30) {
+                    frame = requestAnimationFrame(animate);
+                    return;
+                }
+                if (previous) seconds += Math.min(100, now - previous) / 1000;
+                previous = now;
+                level = paused ? target : level + 0.07 * (target - level);
+                water(seconds);
+                if (!paused) frame = requestAnimationFrame(animate);
+            }
+            function setWaterLevel(feet) {
+                target = (feet - 1.3) * 5;
+                if (paused && width) {
+                    level = target;
+                    water(seconds);
+                }
+            }
+            function resizeBay() {
+                width = canvas.clientWidth;
+                horizon = Math.round((canvas.clientHeight - 110) * (width <= 620 ? 0.805 : 0.69));
+                depth = canvas.clientHeight - horizon;
+                ratio = Math.min(window.devicePixelRatio, 2);
+                scale = width <= 620 ? Math.min(0.73, width / 680) : Math.min(1.32, width / 1220);
+                sunX = width * (width <= 620 ? 0.61 : 0.715);
+                boatX = width * (width <= 620 ? 0.345 : 0.598);
+                canvas.width = sky.width = width * ratio;
+                canvas.height = canvas.clientHeight * ratio;
+                sky.height = horizon * ratio;
+                scene.scale(ratio, ratio);
+                land.scale(ratio, ratio);
+                let seed = 713;
+                function random() {
+                    seed = (seed * 16807) % 2147483647;
+                    return seed / 2147483647;
+                }
+                landscape(random);
+                ripples = Array.from({ length: width * 1.55 }, () => {
+                    const f = random() ** 1.5;
+                    return {
+                        x: random() * width,
+                        f,
+                        length: (4 + 54 * f) * random(),
+                        phase: random() * 6.28,
+                        bright: random() > 0.6,
+                    };
+                });
+                water(seconds);
+            }
+            function toggleMotion() {
+                cancelAnimationFrame(frame);
+                previous = 0;
+                motion.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+                byId('motionIcon').setAttribute(
+                    'd',
+                    paused ? 'M6 3v18l15-9Z' : 'M6 5h4v14H6zM14 5h4v14h-4z'
+                );
+                animate(performance.now());
+            }
+            motion.onclick = () => {
+                paused = !paused;
+                toggleMotion();
+            };
+            new ResizeObserver(resizeBay).observe(canvas);
+            resizeBay();
+            selectTime(Date.now(), true);
+            toggleMotion();
+        </script>
+    </body>
+</html>
