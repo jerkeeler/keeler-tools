@@ -1,15 +1,16 @@
 // Service Worker for Keeler Tools PWA
-// Version: 1.2.4
+// Version: 1.2.9
 
-const CACHE_VERSION = 'v15';
+const CACHE_VERSION = 'v20';
 const CACHE_NAME = `keeler-tools-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
 
 // Assets to pre-cache on install
-// Note: JS files in /_astro/ will be cached at runtime on first request
-// CSS is now inlined in HTML for better performance
+// Cache hashed JavaScript and CSS in /_astro/ on first request.
 const PRECACHE_URLS = [
     '/',
+    '/aurora.webp',
+    '/fonts/space-grotesk.woff2',
     '/learnings/',
     '/tools/random-picker/',
     '/tools/sun-angle-compass/',

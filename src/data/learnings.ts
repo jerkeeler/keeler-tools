@@ -7,6 +7,13 @@ export interface Learning {
 
 export const learnings: Learning[] = [
     {
+        id: 'giving-agents-design-freedom',
+        date: '2026-12-18',
+        title: 'I Trust the Models Now',
+        description:
+            'The models have gotten significantly better since I started this project almost a year ago. Back then, I spent a lot of time directing them, reining them in, and critiquing their work. In February, I wrote about how much back-and-forth it took to center a div. This time, I told the agent to “go crazy” with the redesign. It built both pages, tested them in two browsers, caught a layout issue on a small screen, and fixed it on its own. I don’t have to walk it through any of that anymore. I trust the models to take an idea, build something I actually want, and verify that it works the way I expect.',
+    },
+    {
         id: 'ai-harness-matters',
         date: '2026-02-09',
         title: 'Not All AI Harnesses Are Created Equal',

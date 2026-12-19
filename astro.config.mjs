@@ -39,6 +39,7 @@ const localSitemap = () => ({
 // https://astro.build/config
 export default defineConfig({
     site: 'https://tools.keeler.dev',
+    compressHTML: true,
     vite: {
         plugins: [tailwindcss()],
     },

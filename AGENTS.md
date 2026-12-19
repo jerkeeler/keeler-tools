@@ -1,51 +1,32 @@
 # Keeler Tools Agent Guide
 
-This repo powers tools.keeler.dev. Each tool is a single Astro page that runs entirely in the browser.
+[Keeler Tools](https://tools.keeler.dev/) is Jeremy Keeler’s playground for AI coding agents. Jeremy brings a problem. You decide how to solve it, how the tool should feel, and what it should look like. The goal is to build something useful and see what choices you make when you have room to experiment.
 
-## Quick start
+## Designing a tool
 
-- `npm install`
-- `npm run dev` for local development
-- `npm run build` for production build
-- `npm run preview` to preview the build
+These rules apply to new tools and full redesigns. Leave existing Astro tools in place for routine fixes.
 
-## Structure
+- **Own the design.** Choose the layout, visual style, and interactions that suit the task. A tool can take over the screen, use audio, draw on a canvas, or offer a detailed workspace. It can be as elaborate as the problem warrants. You don’t need to match the homepage or any other tool.
+- **Consider Jeremy’s electric blue (`#24D1F8`).** It’s his signature color. Try it on a primary control, a live indicator, or the link back to tools. Use it where it fits the design and keep text legible. You still own the palette.
+- **Ship one standalone HTML file.** Put the entire tool in `src/pages/tools/<id>.html`. Inline the CSS, JavaScript, and assets. Use native browser APIs. Don’t import the site’s layout or header, load packages or external assets, or rely on network services. The tool must work when someone opens the file offline.
+- **Make the way back obvious.** Include a visible, keyboard-accessible link to `/` with a clear name such as “Back to tools.” You choose its placement and appearance. Keep it easy to reach on mobile and in any full-screen view.
 
-- `src/pages/index.astro` is the hand-edited tool index.
-- `src/pages/tools/` holds one page per tool, isolated and browser-only.
-- `src/layouts/Layout.astro` is the shared layout and metadata (includes inlined critical CSS).
-- `tailwind.config.mjs` contains theme tokens (brand colors, fonts).
+## Adding or redesigning a tool
 
-## Adding a new tool
+1. Use a kebab-case ID. Astro publishes `src/pages/tools/<id>.html` at `/tools/<id>/`. For a redesign, replace the old `.astro` page and keep its ID, URL, and original creation date.
+2. Add or update the entry in `src/data/tools.ts`. The homepage uses the title, description, path, ISO creation timestamp with time zone, and emoji. You can add a custom homepage icon in `src/data/toolIcons.ts`.
+3. Include the URL with a trailing slash in `PRECACHE_URLS` in `public/sw.js` and a shortcut in `public/manifest.json`.
+4. Add or update `tests/visual/<id>.spec.ts`. Test the main interaction and the link home on desktop and mobile. Open the built HTML file offline and verify the tool works without fetching anything.
+5. Check the tool and homepage screenshots before updating their baselines.
 
-1. Create a new page in `src/pages/tools/your-tool.astro`.
-2. Add a card/link to the list in `src/pages/index.astro`.
-3. Keep the tool self-contained with vanilla JS and small browser libraries only.
-4. Update `public/sw.js`:
-    - Increment `CACHE_VERSION` (e.g., 'v1' → 'v2')
-    - Add the new tool URL to `PRECACHE_URLS` array
-5. Update `public/manifest.json`:
-    - Add a shortcut entry for the new tool with its description
+## Site updates
 
-## Making changes
+- Add new Learnings entries to `src/data/learnings.ts`.
+- Increment `CACHE_VERSION` in `public/sw.js` for any significant change, including new tools and content updates.
 
-When making any significant change to the site (new tools, new pages, content updates):
+## Development
 
-1. Update `public/sw.js`:
-    - Increment `CACHE_VERSION` (e.g., 'v2' → 'v3')
-    - Add any new URLs to `PRECACHE_URLS` array if they should be available offline
-
-This ensures users get the latest version and new content works offline.
-
-## Formatting
-
-- Prettier runs on commit via Husky: `npm run format:check`.
-- Run `npm run format` to auto-format locally.
-
-## Commits
-
-- Commit messages should be well written, very descriptive, and full.
-
-## Deployment
-
-- Netlify should run `npm run build` and publish `dist/`.
+- Run `npm ci` and `npm run dev` to work locally.
+- Run `npm run build` and `npm run preview` to check the static site. Netlify publishes `dist/`.
+- Run `npm run test:visual` for Playwright and `npm run format` for Prettier. Husky runs `npm run format:check` on commit.
+- Write descriptive commit messages that explain the effect of the change.

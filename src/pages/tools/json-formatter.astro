@@ -24,8 +24,7 @@ const tool = tools.find((t) => t.id === 'json-formatter')!;
             <div
                 class="pointer-events-none absolute -right-20 top-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(36,209,248,0.1)_0%,transparent_70%)]"
                 aria-hidden="true"
-            >
-            </div>
+            ></div>
 
             <!-- Input Area -->
             <div class="mb-6">
@@ -61,16 +60,15 @@ const tool = tools.find((t) => t.id === 'json-formatter')!;
                 id="warning-banner"
                 class="mb-6 hidden rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800"
             >
-                <strong>Warning:</strong> Your JSON may have missing brackets. The output below has been
-                auto-corrected.
+                <strong>Warning:</strong> Your JSON may have missing brackets. The output below has
+                been auto-corrected.
             </div>
 
             <!-- Error Banner -->
             <div
                 id="error-banner"
                 class="mb-6 hidden rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
-            >
-            </div>
+            ></div>
 
             <!-- Output Area -->
             <div id="output-section" class="hidden">
@@ -85,7 +83,8 @@ const tool = tools.find((t) => t.id === 'json-formatter')!;
                 </div>
                 <pre
                     id="json-output"
-                    class="max-h-[32rem] overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-900"><code id="json-output-code" /></pre>
+                    class="max-h-[32rem] overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-900"
+                ><code id="json-output-code" /></pre>
             </div>
         </div>
     </main>

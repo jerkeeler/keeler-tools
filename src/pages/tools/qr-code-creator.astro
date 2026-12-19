@@ -24,8 +24,7 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
             <div
                 class="pointer-events-none absolute -right-20 top-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(36,209,248,0.1)_0%,transparent_70%)]"
                 aria-hidden="true"
-            >
-            </div>
+            ></div>
 
             <!-- Type Selector -->
             <div class="mb-6">
@@ -91,7 +90,8 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
                     <div>
                         <label
                             for="input-vcard-phone"
-                            class="mb-2 block text-sm font-medium text-slate-700">Phone</label
+                            class="mb-2 block text-sm font-medium text-slate-700"
+                            >Phone</label
                         >
                         <input
                             type="tel"
@@ -103,7 +103,8 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
                     <div>
                         <label
                             for="input-vcard-email"
-                            class="mb-2 block text-sm font-medium text-slate-700">Email</label
+                            class="mb-2 block text-sm font-medium text-slate-700"
+                            >Email</label
                         >
                         <input
                             type="email"
@@ -128,7 +129,8 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
                     <div>
                         <label
                             for="input-vcard-title"
-                            class="mb-2 block text-sm font-medium text-slate-700">Title</label
+                            class="mb-2 block text-sm font-medium text-slate-700"
+                            >Title</label
                         >
                         <input
                             type="text"
@@ -140,7 +142,8 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
                     <div>
                         <label
                             for="input-vcard-url"
-                            class="mb-2 block text-sm font-medium text-slate-700">URL</label
+                            class="mb-2 block text-sm font-medium text-slate-700"
+                            >URL</label
                         >
                         <input
                             type="url"
@@ -171,7 +174,8 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
                     <div>
                         <label
                             for="input-wifi-password"
-                            class="mb-2 block text-sm font-medium text-slate-700">Password</label
+                            class="mb-2 block text-sm font-medium text-slate-700"
+                            >Password</label
                         >
                         <input
                             type="password"
@@ -183,7 +187,8 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
                     <div>
                         <label
                             for="input-wifi-enc"
-                            class="mb-2 block text-sm font-medium text-slate-700">Encryption</label
+                            class="mb-2 block text-sm font-medium text-slate-700"
+                            >Encryption</label
                         >
                         <select
                             id="input-wifi-enc"
@@ -216,7 +221,8 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
                     <div>
                         <label
                             for="input-geo-lat"
-                            class="mb-2 block text-sm font-medium text-slate-700">Latitude</label
+                            class="mb-2 block text-sm font-medium text-slate-700"
+                            >Latitude</label
                         >
                         <input
                             type="number"
@@ -229,7 +235,8 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
                     <div>
                         <label
                             for="input-geo-lon"
-                            class="mb-2 block text-sm font-medium text-slate-700">Longitude</label
+                            class="mb-2 block text-sm font-medium text-slate-700"
+                            >Longitude</label
                         >
                         <input
                             type="number"
@@ -255,7 +262,8 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
                         <path
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                            d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"></path>
+                            d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                        ></path>
                         <path
                             stroke-linecap="round"
                             stroke-linejoin="round"
@@ -284,7 +292,8 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
                 <div>
                     <label
                         for="input-sms-message"
-                        class="mb-2 block text-sm font-medium text-slate-700">Message</label
+                        class="mb-2 block text-sm font-medium text-slate-700"
+                        >Message</label
                     >
                     <textarea
                         id="input-sms-message"
@@ -335,8 +344,7 @@ const tool = tools.find((t) => t.id === 'qr-code-creator')!;
             <div
                 id="error-banner"
                 class="mb-6 hidden rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
-            >
-            </div>
+            ></div>
 
             <!-- Output Area -->
             <div id="qr-output" class="hidden flex flex-col items-center gap-4">
