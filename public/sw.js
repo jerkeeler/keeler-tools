@@ -1,9 +1,9 @@
 // Service Worker for Keeler Tools PWA
 // Version: 1.2.14
 
-const CACHE_VERSION = 'v27';
+const CACHE_VERSION = 'v30';
 const CACHE_NAME = `keeler-tools-${CACHE_VERSION}`;
-const OFFLINE_PAGE = '/offline.html';
+const OFFLINE_PAGE = '/offline/';
 
 // Assets to pre-cache on install
 // Cache hashed JavaScript and CSS in /_astro/ on first request.

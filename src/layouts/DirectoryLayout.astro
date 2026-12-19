@@ -111,13 +111,12 @@ const title = isHome ? heading : `${heading} | Keeler Tools`;
     }
     .directory {
         --display: 'Space Grotesk', system-ui, sans-serif;
-        --base: #060d18;
+        --base: var(--color-background);
         --surface: #0e1929;
         --edge: #23354b;
         --muted: #99aec5;
         --copy: #becfe1;
         --glow: color-mix(in srgb, var(--color-brand) 25%, transparent);
-        color-scheme: dark;
         color: #f5faff;
         min-height: 100vh;
         display: flex;

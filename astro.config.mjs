@@ -14,8 +14,8 @@ const localSitemap = () => ({
             const siteUrl = new URL('https://tools.keeler.dev');
 
             const urls = pages
-                .filter(({ pathname }) => pathname !== '/404')
-                .map(({ pathname }) => new URL(pathname, siteUrl).toString());
+                .map(({ pathname }) => new URL(pathname, siteUrl))
+                .filter(({ pathname }) => !['/404', '/offline/'].includes(pathname));
 
             const sitemap =
                 `<?xml version="1.0" encoding="UTF-8"?>\n` +
