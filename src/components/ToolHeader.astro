@@ -14,13 +14,11 @@ const formattedDate = formatCreatedDate(createdAt);
     <div
         class="pointer-events-none absolute -left-12 top-6 h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(36,209,248,0.2)_0%,transparent_70%)]"
         aria-hidden="true"
-    >
-    </div>
+    ></div>
     <div
         class="pointer-events-none absolute right-8 top-4 h-20 w-20 rounded-full bg-[radial-gradient(circle,rgba(27,150,180,0.2)_0%,transparent_70%)]"
         aria-hidden="true"
-    >
-    </div>
+    ></div>
 
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-6">
         <div>
@@ -38,12 +36,12 @@ const formattedDate = formatCreatedDate(createdAt);
             <p class="mt-1.5 max-w-xl text-sm text-slate-600">{description}</p>
             {formattedDate && <p class="mt-1 text-xs text-slate-400">{formattedDate}</p>}
         </div>
-        {
-            tag ? (
-                <div class="hidden rounded-full border border-slate-200/60 bg-white/60 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-slate-500 backdrop-blur-sm sm:block">
-                    {tag}
-                </div>
-            ) : null
-        }
+        {tag ? (
+            <div
+                class="hidden rounded-full border border-slate-200/60 bg-white/60 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-slate-500 backdrop-blur-sm sm:block"
+            >
+                {tag}
+            </div>
+        ) : null}
     </div>
 </header>

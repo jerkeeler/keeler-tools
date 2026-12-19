@@ -31,7 +31,8 @@ export default defineConfig({
         },
     },
     webServer: {
-        command: 'npm run dev',
+        // Keep Astro in the foreground so Playwright can manage the server.
+        command: 'npm run dev -- --ignore-lock',
         url: 'http://localhost:4321',
         reuseExistingServer: !process.env.CI,
     },

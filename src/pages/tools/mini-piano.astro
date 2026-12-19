@@ -70,7 +70,9 @@ const blackKeys = keys.filter((k) => k.isBlack);
             <!-- Minimap -->
             <div class="minimap-container">
                 <div id="minimap" class="minimap">
-                    {whiteKeys.map((key) => <div class="minimap-key" data-midi={key.midi} />)}
+                    {whiteKeys.map((key) => (
+                        <div class="minimap-key" data-midi={key.midi} />
+                    ))}
                     <div id="minimap-viewport" class="minimap-viewport"></div>
                 </div>
             </div>
@@ -103,41 +105,35 @@ const blackKeys = keys.filter((k) => k.isBlack);
         <div id="keyboard-container" class="keyboard-container">
             <div id="keyboard" class="keyboard">
                 <!-- White Keys -->
-                {
-                    whiteKeys.map((key, index) => (
+                {whiteKeys.map((key, index) => <div
+                    class="key white-key"
+                    data-midi={key.midi}
+                    data-freq={key.frequency}
+                    data-note={key.note}
+                    data-octave={key.octave}
+                    style={`--key-index: ${index}`}
+                    role="button"
+                    aria-label={`${key.note}${key.octave}`}
+                >
+                    {key.note === 'C' && <span class="key-label">{`C${key.octave}`}</span>}
+                </div>)}
+                <!-- Black Keys -->
+                {blackKeys.map((key) => {
+                    // Find the white key index before this black key
+                    const whiteKeysBefore = whiteKeys.filter((w) => w.midi < key.midi).length;
+                    return (
                         <div
-                            class="key white-key"
+                            class="key black-key"
                             data-midi={key.midi}
                             data-freq={key.frequency}
                             data-note={key.note}
                             data-octave={key.octave}
-                            style={`--key-index: ${index}`}
+                            style={`--key-index: ${whiteKeysBefore}`}
                             role="button"
                             aria-label={`${key.note}${key.octave}`}
-                        >
-                            {key.note === 'C' && <span class="key-label">{`C${key.octave}`}</span>}
-                        </div>
-                    ))
-                }
-                <!-- Black Keys -->
-                {
-                    blackKeys.map((key) => {
-                        // Find the white key index before this black key
-                        const whiteKeysBefore = whiteKeys.filter((w) => w.midi < key.midi).length;
-                        return (
-                            <div
-                                class="key black-key"
-                                data-midi={key.midi}
-                                data-freq={key.frequency}
-                                data-note={key.note}
-                                data-octave={key.octave}
-                                style={`--key-index: ${whiteKeysBefore}`}
-                                role="button"
-                                aria-label={`${key.note}${key.octave}`}
-                            />
-                        );
-                    })
-                }
+                        />
+                    );
+                })}
             </div>
         </div>
 

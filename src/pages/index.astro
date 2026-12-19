@@ -16,16 +16,13 @@ const sortedTools = [...tools].sort(
         <div class="pointer-events-none absolute inset-0" aria-hidden="true">
             <div
                 class="absolute -left-16 top-12 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(36,209,248,0.12)_0%,transparent_70%)]"
-            >
-            </div>
+            ></div>
             <div
                 class="absolute right-8 top-0 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(27,150,180,0.12)_0%,transparent_70%)]"
-            >
-            </div>
+            ></div>
             <div
                 class="absolute bottom-[-5%] left-[40%] h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(186,230,254,0.25)_0%,transparent_70%)]"
-            >
-            </div>
+            ></div>
         </div>
 
         <section class="relative mx-auto flex max-w-6xl flex-col gap-6 px-4 py-16 md:py-20">
@@ -67,7 +64,9 @@ const sortedTools = [...tools].sort(
 
             <!-- Tool Grid -->
             <div id="tool-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {sortedTools.map((tool) => <ToolCard tool={tool} />)}
+                {sortedTools.map((tool) => (
+                    <ToolCard tool={tool} />
+                ))}
             </div>
 
             <!-- Empty State -->
