@@ -7,6 +7,13 @@ export interface Learning {
 
 export const learnings: Learning[] = [
     {
+        id: 'giving-agents-design-freedom',
+        date: '2026-12-18',
+        title: 'I’m Giving Agents More Design Freedom',
+        description:
+            'In February, I wrote about how much time I spent helping Claude Code center a div. This time, I asked for a sleek, futuristic homepage and told the agent to “go crazy.” It came back with a pixel-art sunset and a set of matching icons. The models are better. Much better. I didn’t expect them to improve this quickly. At this point, I think they make better design decisions than I do 99% of the time. That’s why I’m dropping the shared layout for new tools and redesigns. I’ll describe the problem and let the agent decide what the tool should look like and how it should work.',
+    },
+    {
         id: 'ai-harness-matters',
         date: '2026-02-09',
         title: 'Not All AI Harnesses Are Created Equal',
