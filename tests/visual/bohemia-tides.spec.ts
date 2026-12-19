@@ -179,3 +179,53 @@ test('respects reduced motion, plays and pauses waves, and explains the station'
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();
 });
+
+test('updates the light and lunar disk when the chart moves through twilight', async ({ page }) => {
+    await page.goto(path);
+    const time = page.getByLabel('Harbor time');
+    const light = page.locator('#light');
+    const slider = page.getByRole('slider');
+    await expect(light).toHaveText('Daylight');
+    await time.fill('20:30');
+    await expect(light).toHaveText('Daylight');
+    await time.fill('20:45');
+    await expect(light).toHaveText('Civil twilight');
+    await slider.press('PageUp');
+    await expect(light).toHaveText('Nautical twilight');
+    await time.fill('22:00');
+    await expect(light).toHaveText('Astronomical twilight');
+    await slider.press('PageUp');
+    await expect(light).toHaveText('Night');
+    await page.getByLabel('Harbor date').fill('2026-12-18');
+    await time.fill('22:30');
+    await expect(page.locator('#phase')).toHaveText('Waxing gibbous');
+    await expect(page.locator('#illumination')).toHaveText('70% illuminated');
+    await expect(page.locator('#lit')).toHaveAttribute('transform', 'scale(1)');
+    await expect(page).toHaveScreenshot('moonlight.png', { fullPage: true, scale: 'css' });
+});
+
+test('estimates sunrise, sunset and lunar illumination offline in Maryland time', async ({
+    page,
+    context,
+}) => {
+    // US Naval Observatory Sun and Moon data for one day, 39.485 N, 75.8917 W.
+    const samples = [
+        ['1976-02-29', '6:38 AM', '5:55 PM', 'New moon', 0],
+        ['2026-06-15', '5:36 AM', '8:33 PM', 'Waxing crescent', 1],
+        ['2026-06-22', '5:37 AM', '8:34 PM', 'Waxing gibbous', 58],
+        ['2026-06-29', '5:39 AM', '8:35 PM', 'Full moon', 100],
+        ['2026-12-18', '7:19 AM', '4:42 PM', 'Waxing gibbous', 65],
+        ['2076-12-19', '7:20 AM', '4:43 PM', 'Waning crescent', 39],
+    ] as const;
+    await context.setOffline(true);
+    await page.goto(new URL('../../dist/tools/bohemia-tides/index.html', import.meta.url).href);
+    await page.getByLabel('Harbor time').fill('12:00');
+    for (const [date, sunrise, sunset, phase, illumination] of samples) {
+        await page.getByLabel('Harbor date').fill(date);
+        await expect(page.locator('#sunrise')).toHaveText(sunrise);
+        await expect(page.locator('#sunset')).toHaveText(sunset);
+        await expect(page.locator('#phase')).toHaveText(phase);
+        await expect(page.locator('#illumination')).toHaveText(illumination + '% illuminated');
+    }
+    await expect(page.locator('#lit')).toHaveAttribute('transform', 'scale(-1,1)');
+});

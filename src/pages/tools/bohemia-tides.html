@@ -99,7 +99,7 @@
                 pointer-events: none;
             }
             body {
-                --hero: clamp(356px, 44vh, 475px);
+                --hero: clamp(412px, 48vh, 495px);
             }
             nav,
             nav a,
@@ -168,6 +168,87 @@
                 letter-spacing: 2px;
                 gap: 7px;
                 text-transform: uppercase;
+            }
+            #light {
+                color: #ffdfa8;
+                letter-spacing: 0.08em;
+                border-left: 1px solid #ffffff55;
+                padding-left: 12px;
+                margin-left: 5px;
+            }
+            .astronomy,
+            .astronomy p {
+                display: flex;
+                align-items: center;
+            }
+            .astronomy {
+                gap: 26px;
+                margin-top: 20px;
+                font-variant-numeric: tabular-nums;
+            }
+            .astronomy p {
+                gap: 9px;
+                font-size: 14px;
+                font-weight: 550;
+            }
+            .astronomy svg {
+                width: 25px;
+                height: 25px;
+                color: #ffd490;
+            }
+            .astronomy small {
+                display: block;
+                font-size: 12px;
+                font-weight: 400;
+                color: #d3e3f2;
+                margin-bottom: 3px;
+            }
+            .astronomy #moon {
+                width: 23px;
+                height: 23px;
+                stroke: none;
+            }
+            @media (max-width: 810px) {
+                .astronomy {
+                    gap: 15px;
+                }
+                .astronomy p {
+                    gap: 6px;
+                    font-size: 13px;
+                }
+                .astronomy svg {
+                    width: 20px;
+                    height: 20px;
+                }
+            }
+            @media (max-width: 620px) {
+                .astronomy {
+                    gap: 0;
+                    justify-content: space-between;
+                    width: min(100%, 375px);
+                    margin-top: 15px;
+                }
+                .astronomy small {
+                    font-size: 11px;
+                }
+                #light {
+                    font-size: 9px;
+                    letter-spacing: 0.03em;
+                    padding-left: 7px;
+                    margin-left: 0;
+                }
+            }
+            @media (max-width: 380px) {
+                .astronomy svg:not(#moon) {
+                    display: none;
+                }
+                .hero .location {
+                    font-size: 9px;
+                    letter-spacing: 0.07em;
+                }
+                .astronomy p {
+                    font-size: 12px;
+                }
             }
             .location svg {
                 width: 16px;
@@ -488,7 +569,7 @@
             }
             @media (max-width: 620px) {
                 body {
-                    --hero: 410px;
+                    --hero: 476px;
                 }
                 nav {
                     height: 62px;
@@ -505,7 +586,7 @@
                 }
                 .hero {
                     height: calc(var(--hero) - 62px);
-                    padding: 24px 3px 0;
+                    padding: 16px 3px 0;
                     justify-content: flex-start;
                 }
                 .location {
@@ -648,7 +729,7 @@
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z" />
                         <circle cx="12" cy="10" r="2.5" /></svg
-                    >Bohemia River, Maryland
+                    >Bohemia River, Maryland <span id="light"></span>
                 </p>
                 <h1>Bohemia Bay Yacht Harbour</h1>
                 <div class="level">
@@ -660,6 +741,28 @@
                     ></span>
                 </div>
                 <p id="next"></p>
+                <div class="astronomy">
+                    <p>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M2 18h20M5 21h14M7 18a5 5 0 0 1 10 0M12 10V2m-3 3 3-3 3 3M4 11l2 2m14-2-2 2"
+                            /></svg
+                        ><span><small>Sunrise</small><span id="sunrise"></span></span>
+                    </p>
+                    <p>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M2 18h20M5 21h14M7 18a5 5 0 0 1 10 0M12 2v8m-3-3 3 3 3-3M4 11l2 2m14-2-2 2"
+                            /></svg
+                        ><span><small>Sunset</small><span id="sunset"></span></span>
+                    </p>
+                    <p>
+                        <svg viewBox="-1.1 -1.1 2.2 2.2" id="moon" aria-hidden="true">
+                            <circle r="1" fill="#34476a" stroke="#c5d4eb" stroke-width=".065" />
+                            <path id="lit" fill="#fff4d1" /></svg
+                        ><span><small id="phase"></small><span id="illumination"></span></span>
+                    </p>
+                </div>
             </section>
             <section class="panel" aria-labelledby="heading">
                 <div class="toolbar">
@@ -767,6 +870,11 @@
                 These estimates use a fixed shoreline and sea level reference. They exclude wind,
                 storms, river runoff and long-term changes. They do not show observations or water
                 depth. Do not use them for navigation.
+            </p>
+            <p>
+                The sky shows daylight and twilight at the marina. The nighttime moon illustrates
+                the selected phase and illumination regardless of moonrise or cloud cover. Sunrise
+                and sunset assume a clear, level horizon.
             </p>
             <p>
                 The chart shows 12 hours on either side of the selected time. Drag or scroll
@@ -905,6 +1013,99 @@
                 selected,
                 live = true;
 
+            // Solar coordinates at the marina (39°29.1′ N, 75°53.5′ W).
+            // https://aa.usno.navy.mil/faq/sun_approx
+            const radians = Math.PI / 180;
+            const J2000 = Date.UTC(2000, 0, 1, 12);
+            function sunPosition(time) {
+                const d = (time - J2000) / day;
+                const anomaly = (357.529 + 0.98560028 * d) * radians;
+                const longitude =
+                    (280.459 +
+                        0.98564736 * d +
+                        1.915 * Math.sin(anomaly) +
+                        0.02 * Math.sin(2 * anomaly)) *
+                    radians;
+                const tilt = (23.439 - 0.00000036 * d) * radians;
+                const declination = Math.asin(Math.sin(tilt) * Math.sin(longitude));
+                const rightAscension = Math.atan2(
+                    Math.cos(tilt) * Math.sin(longitude),
+                    Math.cos(longitude)
+                );
+                const hourAngle =
+                    (280.46061837 + 360.98564736629 * d - 75.8917) * radians - rightAscension;
+                const latitude = 39.485 * radians;
+                const altitude =
+                    Math.asin(
+                        Math.sin(latitude) * Math.sin(declination) +
+                            Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle)
+                    ) / radians;
+                return { altitude, longitude, anomaly, d };
+            }
+
+            // Find the crossing of the apparent horizon, allowing for refraction and the solar radius.
+            function sunCrossing(start, end, rising) {
+                while (end - start > 1000) {
+                    const mid = (start + end) / 2;
+                    const above = sunPosition(mid).altitude >= -0.833;
+                    if (above === rising) end = mid;
+                    else start = mid;
+                }
+                return Math.round((start + end) / 2 / minute) * minute;
+            }
+
+            // Leading periodic terms from Meeus, Astronomical Algorithms, chapter 47.
+            function moonPhase({ d, longitude, anomaly }) {
+                const { sin, cos, abs } = Math;
+                const centuries = d / 36525;
+                const mean = (218.31645 + 13.17639648 * d - 0.00188 * centuries ** 2) * radians;
+                const elongation =
+                    (297.85019 + 12.19074912 * d - 0.00188 * centuries ** 2) * radians;
+                const lunar = (134.9634 + 13.06499295 * d + 0.00874 * centuries ** 2) * radians;
+                const latitudeArg =
+                    (93.2721 + 13.22935024 * d - 0.00365 * centuries ** 2) * radians;
+                const twice = 2 * elongation;
+                const correction =
+                    6.289 * sin(lunar) +
+                    1.274 * sin(twice - lunar) +
+                    0.658 * sin(twice) +
+                    0.214 * sin(2 * lunar) -
+                    0.185 * sin(anomaly) -
+                    0.114 * sin(2 * latitudeArg) +
+                    0.059 * sin(twice - 2 * lunar) +
+                    0.057 * sin(twice - anomaly - lunar) +
+                    0.053 * sin(twice + lunar) +
+                    0.046 * sin(twice - anomaly) +
+                    0.041 * sin(lunar - anomaly) -
+                    0.035 * sin(elongation) -
+                    0.03 * sin(anomaly + lunar) +
+                    0.015 * sin(twice - 2 * latitudeArg) -
+                    0.012 * sin(lunar + 2 * latitudeArg);
+                const latitude =
+                    (5.128 * sin(latitudeArg) +
+                        0.28 * sin(lunar + latitudeArg) +
+                        0.277 * sin(lunar - latitudeArg) +
+                        0.173 * sin(twice - latitudeArg)) *
+                    radians;
+                const angle = mean + correction * radians - longitude;
+                const waxing = sin(angle) >= 0;
+                const separation = Math.acos(cos(latitude) * cos(angle));
+                // Account for the finite distance to the sun (mean lunar/solar distance ratio).
+                const phase = Math.atan2(sin(separation), 0.00257 - cos(separation));
+                const fraction = (1 + cos(phase)) / 2;
+                const percent = Math.round(100 * fraction);
+                let name;
+                if (percent === 0) name = 'New moon';
+                else if (percent === 100) name = 'Full moon';
+                else if (percent === 50) name = waxing ? 'First quarter' : 'Last quarter';
+                else
+                    name =
+                        (waxing ? 'Waxing ' : 'Waning ') +
+                        (fraction < 0.5 ? 'crescent' : 'gibbous');
+                // A half ellipse traces the terminator from the south pole back to the north.
+                const path = `M0 -1A1 1 0 0 1 0 1A${abs(1 - 2 * fraction)} 1 0 0 ${fraction > 0.5 ? 1 : 0} 0 -1Z`;
+                return { name, percent, fraction, waxing, path };
+            }
             function harborTime(ms) {
                 const fields = Object.fromEntries(
                     local.formatToParts(ms).map(({ type, value }) => [type, value])
@@ -959,7 +1160,12 @@
                 const from = start - day / 2;
                 const until = end + day / 2;
                 const events = tideEvents(height, from, until);
-                chart = { date, start, end, height, events, from, until };
+                const mid = (start + end) / 2;
+                const sunrise = sunCrossing(start, mid, true);
+                const sunset = sunCrossing(mid, end, false);
+                byId('sunrise').textContent = clock.format(sunrise);
+                byId('sunset').textContent = clock.format(sunset);
+                chart = { date, start, end, height, events, from, until, sunrise, sunset };
                 byId('prev').disabled = date === dateInput.min;
                 byId('following').disabled = date === dateInput.max;
                 drawPlot();
@@ -1088,7 +1294,7 @@
                     'aria-valuetext',
                     `${chart.date}, ${clock.format(selected)} ${byId('zone').textContent}, ${formatFeet(feet)} feet, ${direction}`
                 );
-                setWaterLevel(feet);
+                updateSky(feet);
             }
 
             function selectTime(ms, follow = false) {
@@ -1254,6 +1460,7 @@
                     '#131b33'
                 );
                 paint(land, 'M-6 -70v-10H5v10Z M-6 -48v-6h3v6Z M-8 -17v-5h3v5Z', '#ffcb78');
+                land.globalAlpha = 1 - light.blue;
                 const beam = land.createLinearGradient(-135, 0, 0, 0);
                 beam.addColorStop(0, '#ffe89800');
                 beam.addColorStop(1, '#ffefa559');
@@ -1264,6 +1471,7 @@
                 glow.addColorStop(1, '#ff9e2400');
                 land.fillStyle = glow;
                 land.fillRect(-29, -101, 52, 52);
+                land.globalAlpha = 1;
                 paint(
                     land,
                     'M13 0v-18h32V0Z M10 -16l12 -12 13 12Z M22 -28h18l11 12H34Z M35 -26v-7h4v7Z',
@@ -1273,36 +1481,117 @@
                 land.restore();
             }
 
-            function landscape(random) {
-                const mobile = width <= 620;
+            let light, moon, skyFrame;
+            function updateSky(feet) {
+                const sun = sunPosition(selected);
+                const { altitude } = sun;
+                moon = moonPhase(sun);
+                const twilight =
+                    altitude >= -6 ? 'Civil' : altitude >= -12 ? 'Nautical' : 'Astronomical';
+                const daylight = selected >= chart.sunrise && selected < chart.sunset;
+                byId('light').textContent = daylight
+                    ? 'Daylight'
+                    : altitude < -18
+                      ? 'Night'
+                      : twilight + ' twilight';
+                byId('phase').textContent = moon.name;
+                byId('illumination').textContent = moon.percent + '% illuminated';
+                byId('lit').setAttribute('d', moon.path);
+                byId('lit').setAttribute('transform', moon.waxing ? 'scale(1)' : 'scale(-1,1)');
+                const clamp = (value) => Math.max(0, Math.min(1, value));
+                const night = clamp((-altitude - 1) / 14);
+                const blue = clamp((altitude - 2) / 15);
+                light = { night, blue, altitude, moonlight: clamp((-altitude - 3) / 6) };
+                target = (feet - 1.3) * 5;
+                if (!width || skyFrame) return;
+                skyFrame = requestAnimationFrame(() => {
+                    skyFrame = 0;
+                    landscape();
+                    if (paused) {
+                        level = target;
+                        water(seconds);
+                    }
+                });
+            }
+
+            // Blend night, twilight and daylight colors continuously with the sun's elevation.
+            function palette(dark, dusk, daylight) {
+                const { night, blue } = light;
+                const channels = [16, 8, 0].map(
+                    (shift) =>
+                        ((dark >> shift) & 255) * night +
+                        ((dusk >> shift) & 255) * (1 - night - blue) +
+                        ((daylight >> shift) & 255) * blue
+                );
+                return 'rgb(' + channels.join(',') + ')';
+            }
+
+            function drawSky(random) {
+                const { altitude, night, blue, moonlight } = light;
                 const skyColor = land.createLinearGradient(0, 0, 0, horizon);
-                for (const [stop, color] of [
-                    [0, '#101f40'],
-                    [0.31, '#35436e'],
-                    [0.6, '#9d7590'],
-                    [0.83, '#f49986'],
-                    [1, '#ffc895'],
-                ]) {
-                    skyColor.addColorStop(stop, color);
-                }
+                skyColor.addColorStop(0, palette(0x030a20, 0x101f40, 0x0e477d));
+                skyColor.addColorStop(0.31, palette(0x0a193b, 0x35436e, 0x277cba));
+                skyColor.addColorStop(0.6, palette(0x132858, 0x9d7590, 0x58b4e2));
+                skyColor.addColorStop(0.83, palette(0x213968, 0xf49986, 0x9bdcf6));
+                skyColor.addColorStop(1, palette(0x414674, 0xffc895, 0xf8f3d4));
                 land.fillStyle = skyColor;
                 land.fillRect(0, 0, width, horizon);
-                const sunY = horizon - 46 * scale;
-                const glow = land.createRadialGradient(sunX, sunY, 0, sunX, sunY, 260 * scale);
-                glow.addColorStop(0, '#ffdf90');
-                glow.addColorStop(0.32, '#ff996980');
-                glow.addColorStop(1, '#ff778000');
+                land.globalAlpha = 1 - blue;
+                for (let n = 0; n < width / 4; n++) {
+                    land.fillStyle = `rgba(236,244,255,${random() * (0.32 + night * 0.65)})`;
+                    const size = random() * 1.85;
+                    land.fillRect(random() * width, random() * horizon * 0.88, size, size);
+                }
+                land.globalAlpha = 1;
+                const mobile = width <= 620;
+                const radius = scale * (mobile ? 28 : 31);
+                const peak = mobile ? Math.min(60, horizon - 323) : horizon - 90 - radius;
+                const arc = Math.sqrt(
+                    Math.min(1, Math.abs(altitude + 0.833) / (altitude < -0.833 ? 35 : 72))
+                );
+                const rise = altitude < -0.833 ? moonlight : Math.min(1, (altitude + 0.833) / 4);
+                const y = horizon - 14 * scale - (radius * rise + arc * (peak - radius));
+                const glow = land.createRadialGradient(sunX, y, 0, sunX, y, 230 * scale);
+                glow.addColorStop(0, palette(0xbad9ff, 0xffdf90, 0xffffd0));
+                glow.addColorStop(0.32, palette(0x576fa2, 0xff9969, 0xabe1ff));
+                glow.addColorStop(1, 'transparent');
+                land.globalAlpha = 0.68 - 0.3 * blue - night * (0.57 - 0.36 * moon.fraction);
                 land.fillStyle = glow;
                 land.fillRect(0, 0, width, horizon);
-                for (let n = 0; n < width / 6; n++) {
-                    land.fillStyle = `rgba(236,244,255,${random() * 0.65})`;
-                    const size = random() * 1.5;
-                    land.fillRect(random() * width, random() * horizon * 0.6, size, size);
-                }
-                land.fillStyle = '#fff3c8';
+                land.save();
+                land.translate(sunX, y);
+                land.scale(radius, radius);
+                land.globalAlpha =
+                    altitude >= -0.833 ? 1 : Math.max(0, 1 + (altitude + 0.833) * 1.5);
+                land.fillStyle = '#fff6cf';
                 land.beginPath();
-                land.arc(sunX, sunY, 31 * scale, 0, Math.PI * 2);
+                land.arc(0, 0, 1, 0, 2 * Math.PI);
                 land.fill();
+                land.globalAlpha = moonlight * (0.18 + 0.82 * night);
+                land.fillStyle = '#253560';
+                land.fill();
+                land.globalAlpha = moonlight;
+                land.scale(moon.waxing ? 1 : -1, 1);
+                paint(land, moon.path, '#fff6dc');
+                land.restore();
+                land.globalAlpha = 1;
+            }
+
+            function seededRandom() {
+                let seed = 713;
+                return () => {
+                    seed = (seed * 16807) % 2147483647;
+                    return seed / 2147483647;
+                };
+            }
+
+            function landscape() {
+                const mobile = width <= 620;
+                const random = seededRandom();
+                drawSky(random);
+                land.globalAlpha = 0.22 + light.blue * 0.12;
+                const cloud = palette(0x253267, 0x755279, 0xffffff);
+                const highlight = palette(0x404d82, 0xffc4a4, 0xffffff);
                 for (let n = 0; n < 36; n++) {
                     const x = random() * width;
                     const y = horizon - (12 + random() * 134) * scale;
@@ -1313,10 +1602,11 @@
                     paint(
                         land,
                         'M-124 2Q-87 1 -54 -1Q-25 -6 0 -4Q23 -13 44 -7L64 -5L80 -3L129 -1L32 0L-14 2Z',
-                        n % 3 ? '#7552792b' : '#ffc4a454'
+                        n % 3 ? cloud : highlight
                     );
                     land.restore();
                 }
+                land.globalAlpha = 1 - light.night;
                 for (const [x, y, size] of [
                     [-94, -113, 1],
                     [-138, -91, 0.69],
@@ -1331,9 +1621,15 @@
                     land.restore();
                 }
                 // Stagger the distant banks and the wooded point behind the light.
+                land.globalAlpha = 1;
+                const banks = [
+                    palette(0x24355a, 0x766079, 0x648faf),
+                    palette(0x132442, 0x443d61, 0x2b6274),
+                    palette(0x09132e, 0x141e38, 0x113747),
+                ];
                 const lightX = mobile ? width * 0.87 : width * 0.857;
                 for (let layer = 0; layer < 3; layer++) {
-                    land.fillStyle = ['#766079', '#443d61', '#141e38'][layer];
+                    land.fillStyle = banks[layer];
                     let crown = 0;
                     for (let x = 0; x < width; x++) {
                         const dx = (x - lightX) / scale;
@@ -1353,17 +1649,19 @@
                     }
                 }
                 lighthouse(lightX, horizon - 10 * scale);
+                land.globalAlpha = 1 - light.blue;
                 for (let n = 0; n < 23; n++) {
                     const x = width * random();
                     land.fillStyle = n % 3 ? '#ffce87' : '#f88665';
                     land.fillRect(x, horizon - random() * 6, 1 + random() * 2, 1.4);
                 }
+                land.globalAlpha = 1;
                 const shade = mobile
                     ? land.createLinearGradient(0, 80, 0, horizon)
                     : land.createLinearGradient(0, 0, width * 0.7, 0);
                 shade.addColorStop(0, '#0b1e3aef');
-                shade.addColorStop(0.55, '#102445b8');
-                shade.addColorStop(1, '#17274700');
+                shade.addColorStop(mobile ? 0.665 : 0.61, '#102445c9');
+                shade.addColorStop(mobile ? 0.765 : 1, '#17274700');
                 land.fillStyle = shade;
                 land.fillRect(0, 0, width, horizon);
             }
@@ -1382,8 +1680,12 @@
                 paint(scene, 'M-14 -14H6L9 -12H-15Z', '#ef986a');
                 paint(scene, 'M-3 -9V-111M-40 -10L-3 -105L43 -13M-5 -19L36 -22', ink, 1.2);
                 paint(scene, 'M-6 -100Q-21 -37 -40 -19Q-15 -23 -6 -18Z', '#29304a');
-                paint(scene, 'M-1 -105Q14 -81 36 -24Q21 -27 -1 -21Z', '#ffdab2');
-                paint(scene, 'M0 -100Q11 -77 27 -26L0 -21Z', '#e4a48e');
+                paint(
+                    scene,
+                    'M-1 -105Q14 -81 36 -24Q21 -27 -1 -21Z',
+                    palette(0x8ea3bd, 0xffdab2, 0xfff4da)
+                );
+                paint(scene, 'M0 -100Q11 -77 27 -26L0 -21Z', palette(0x566184, 0xe4a48e, 0xe0cfb4));
                 paint(scene, 'M-3 -110L-19 -106L-3 -104Z', '#e26656');
                 paint(scene, 'M-42 -9Q-6 -6 43 -11', '#d88968', 0.8);
                 scene.restore();
@@ -1393,8 +1695,8 @@
                 const y = Math.round(horizon - level);
                 scene.drawImage(sky, 0, 0, width, horizon - level);
                 const base = scene.createLinearGradient(0, y, 0, y + depth);
-                base.addColorStop(0, '#7f6682');
-                base.addColorStop(0.28, '#2b4567');
+                base.addColorStop(0, palette(0x233965, 0x7f6682, 0x4392ac));
+                base.addColorStop(0.28, palette(0x12254c, 0x2b4567, 0x20597a));
                 base.addColorStop(0.8, '#0a203a');
                 base.addColorStop(1, '#08172a');
                 scene.fillStyle = base;
@@ -1437,6 +1739,7 @@
                     scene.lineTo(0, baseY + 3 + f * 12);
                     scene.fill();
                 }
+                const shimmer = palette(0xc3dfff, 0xffda93, 0xe6faff);
                 for (const { x, f, length, phase, bright } of ripples) {
                     const offset = t * (1.5 - f * 0.6) + phase;
                     const swell = Math.sin(offset);
@@ -1447,7 +1750,7 @@
                         Math.abs(px - boatX) < (18 + 10 * Math.sin(phase)) * scale &&
                         py > horizon + 20 * scale;
                     scene.fillStyle = glint
-                        ? '#ffda93'
+                        ? shimmer
                         : reflection
                           ? '#091631'
                           : bright
@@ -1456,7 +1759,8 @@
                     scene.globalAlpha =
                         (1 - f) *
                         (0.62 + swell * 0.36) *
-                        (glint || reflection ? 0.9 : bright ? 0.32 : 0.68);
+                        (glint || reflection ? 0.9 : bright ? 0.32 : 0.68) *
+                        (glint ? 1 - light.moonlight * (1 - moon.fraction) : 1);
                     const w = length * (0.8 + 0.3 * swell);
                     scene.beginPath();
                     scene.moveTo(px - w, py);
@@ -1465,6 +1769,14 @@
                     scene.fill();
                 }
                 scene.globalAlpha = 1;
+                if (width > 620) {
+                    const shade = scene.createLinearGradient(0, 0, width * 0.6, 0);
+                    shade.addColorStop(0, '#041c3480');
+                    shade.addColorStop(0.55, '#06162855');
+                    shade.addColorStop(1, '#12224800');
+                    scene.fillStyle = shade;
+                    scene.fillRect(0, y, width, depth + 20);
+                }
                 sailboat(t);
             }
 
@@ -1479,16 +1791,9 @@
                 water(seconds);
                 if (!paused) frame = requestAnimationFrame(animate);
             }
-            function setWaterLevel(feet) {
-                target = (feet - 1.3) * 5;
-                if (paused && width && Math.round(level) !== Math.round(target)) {
-                    level = target;
-                    water(seconds);
-                }
-            }
             function resizeBay() {
                 width = canvas.clientWidth;
-                horizon = Math.round((canvas.clientHeight - 110) * (width <= 620 ? 0.805 : 0.69));
+                horizon = Math.round((canvas.clientHeight - 110) * (width <= 620 ? 0.82 : 0.69));
                 depth = canvas.clientHeight - horizon;
                 ratio = Math.min(window.devicePixelRatio, 2);
                 scale = width <= 620 ? Math.min(0.73, width / 680) : Math.min(1.32, width / 1220);
@@ -1499,12 +1804,8 @@
                 sky.height = horizon * ratio;
                 scene.scale(ratio, ratio);
                 land.scale(ratio, ratio);
-                let seed = 713;
-                function random() {
-                    seed = (seed * 16807) % 2147483647;
-                    return seed / 2147483647;
-                }
-                landscape(random);
+                const random = seededRandom();
+                landscape();
                 ripples = Array.from({ length: width * 1.55 }, () => {
                     const f = random() ** 1.5;
                     return {
@@ -1532,8 +1833,8 @@
                 toggleMotion();
             };
             new ResizeObserver(resizeBay).observe(canvas);
-            resizeBay();
             selectTime(Date.now(), true);
+            resizeBay();
             toggleMotion();
         </script>
     </body>
