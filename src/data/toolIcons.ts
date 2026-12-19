@@ -1,4 +1,8 @@
 export const toolIcons: Record<string, { color: string; path: string }> = {
+    'anchor-alarm': {
+        color: 'var(--color-brand)',
+        path: 'M8 0h4v1h1v4h-1v1h-1v2h4v2h-4v7h2v-1h2v-2h-1v-2h5v5h-2v-1h-1v2h-3v1h-2v1H9v-1H7v-1H4v-2H3v1H1v-5h5v2H5v2h2v1h2v-7H5V8h4V6H8V5H7V1h1z M9 2v2h2V2z',
+    },
     'bohemia-tides': {
         color: 'var(--color-brand)',
         path: 'M0 5h2V4h2V3h3v1h2v1h2V4h2V3h3v1h2v1h2v2h-3V6h-2V5h-1v1h-2v1H8V6H6V5H5v1H3v1H0z M0 10h2V9h2V8h3v1h2v1h2V9h2V8h3v1h2v1h2v2h-3v-1h-2v-1h-1v1h-2v1H8v-1H6v-1H5v1H3v1H0z M0 15h2v-1h2v-1h3v1h2v1h2v-1h2v-1h3v1h2v1h2v2h-3v-1h-2v-1h-1v1h-2v1H8v-1H6v-1H5v1H3v1H0z',

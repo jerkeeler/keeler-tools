@@ -31,6 +31,18 @@
     "categories": ["utilities", "productivity"],
     "shortcuts": [
         {
+            "name": "Anchor Alarm",
+            "short_name": "Anchor Alarm",
+            "description": "Monitor your swing radius while the screen stays on.",
+            "url": "/tools/anchor-alarm/",
+            "icons": [
+                {
+                    "src": "/icon-192.png",
+                    "sizes": "192x192"
+                }
+            ]
+        },
+        {
             "name": "Bohemia Bay Tides",
             "short_name": "Bay Tides",
             "description": "Check tide heights and times at Bohemia Bay Yacht Harbour.",

@@ -9,6 +9,14 @@ export interface Tool {
 
 export const tools: Tool[] = [
     {
+        id: 'anchor-alarm',
+        title: 'Anchor Alarm',
+        description: 'Watch your swing radius with GPS and replay your boat’s track.',
+        path: '/tools/anchor-alarm',
+        createdAt: '2026-12-18T20:47:26-05:00',
+        emoji: '⚓',
+    },
+    {
         id: 'bohemia-tides',
         title: 'Bohemia Bay Tides',
         description: 'Explore high and low tides at Bohemia Bay Yacht Harbour in Maryland.',
