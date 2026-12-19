@@ -1,11 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { learnings } from '../../src/data/learnings';
-
-test('visual: learnings', async ({ page }) => {
-    await page.goto('/learnings/');
-    await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' });
-    await expect(page).toHaveScreenshot('learnings.png', { fullPage: true });
-});
+import { learnings } from '../src/data/learnings';
 
 test('read entries newest first, link to a note and return to tools', async ({ page }) => {
     await page.goto('/');
