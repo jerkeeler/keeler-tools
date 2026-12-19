@@ -9,3 +9,10 @@ async function requestPersistentStorage() {
 requestPersistentStorage().catch((error) => {
     console.warn('Could not request persistent storage', error);
 });
+
+if (location.origin === 'https://tools.keeler.dev' && navigator.onLine) {
+    const tracker = document.createElement('script');
+    tracker.src = 'https://plausible.io/js/pa-okMc6bM5PAU143FpapTLS.js';
+    tracker.onload = () => window.plausible?.init?.();
+    document.head.append(tracker);
+}

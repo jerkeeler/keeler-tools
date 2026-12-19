@@ -1,5 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
-import storageScript from './scripts/persistent-storage.js?raw';
+import siteScript from './scripts/site.js?raw';
+
+const script = `<script type="module">${siteScript}</script>`;
 
 // Standalone HTML tools bypass Layout.astro and must work without fetching scripts.
 export const onRequest = defineMiddleware(async (_, next) => {
@@ -9,7 +11,6 @@ export const onRequest = defineMiddleware(async (_, next) => {
     }
 
     const html = await response.text();
-    const script = `<script type="module">${storageScript}</script>`;
     const page = new Response(
         html.replace(/<\/head>/i, () => script + '</head>'),
         response

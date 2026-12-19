@@ -63,21 +63,6 @@ const currentUrl = new URL(Astro.url.pathname, siteUrl).toString();
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
-        <!-- Privacy-friendly analytics by Plausible -->
-        <script async src="https://plausible.io/js/pa-okMc6bM5PAU143FpapTLS.js"></script>
-        <script>
-            ((window.plausible =
-                window.plausible ||
-                function () {
-                    (plausible.q = plausible.q || []).push(arguments);
-                }),
-                (plausible.init =
-                    plausible.init ||
-                    function (i) {
-                        plausible.o = i || {};
-                    }));
-            plausible.init();
-        </script>
     </head>
     <body class="min-h-screen bg-background text-slate-900">
         <div class="flex min-h-screen flex-col">
