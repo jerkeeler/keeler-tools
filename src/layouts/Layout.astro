@@ -2,6 +2,7 @@
 const { title = 'Keeler Tools', description = 'Tiny browser tools for curious people.' } =
     Astro.props;
 
+const isHome = Astro.url.pathname === '/';
 const siteUrl = 'https://tools.keeler.dev';
 const currentUrl = new URL(Astro.url.pathname, siteUrl).toString();
 ---
@@ -37,7 +38,7 @@ const currentUrl = new URL(Astro.url.pathname, siteUrl).toString();
         </style>
 
         <!-- Theme Color -->
-        <meta name="theme-color" content="#24d1f8" />
+        <meta name="theme-color" content={isHome ? '#0c0b14' : '#24d1f8'} />
 
         <!-- Favicons -->
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -77,7 +78,9 @@ const currentUrl = new URL(Astro.url.pathname, siteUrl).toString();
     <body class="min-h-screen bg-background text-slate-900">
         <div class="flex min-h-screen flex-col">
             <slot />
-            <footer class="mt-auto border-t border-slate-200/80 bg-white/60 backdrop-blur-md">
+            {!isHome && <footer
+                class="mt-auto border-t border-slate-200/80 bg-white/60 backdrop-blur-md"
+            >
                 <div
                     class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between"
                 >
@@ -105,7 +108,7 @@ const currentUrl = new URL(Astro.url.pathname, siteUrl).toString();
                         </a>
                     </div>
                 </div>
-            </footer>
+            </footer>}
         </div>
 
         <!-- Service Worker Registration -->

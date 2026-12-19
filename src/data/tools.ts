@@ -19,7 +19,7 @@ export const tools: Tool[] = [
     {
         id: 'random-picker',
         title: 'Random Picker',
-        description: "Can't decide? Input your options and let the dice decide for you.",
+        description: 'Enter your options and let the dice choose one at random.',
         path: '/tools/random-picker',
         createdAt: '2026-01-03T14:44:14-05:00',
         emoji: '🎲',
@@ -27,7 +27,7 @@ export const tools: Tool[] = [
     {
         id: 'days-until-calculator',
         title: 'Days Until Calculator',
-        description: 'Count down to important dates with days, weeks, and months.',
+        description: 'Count the days, weeks, and months until an important date.',
         path: '/tools/days-until-calculator',
         createdAt: '2026-01-05T10:00:00-05:00',
         emoji: '📅',
@@ -35,7 +35,7 @@ export const tools: Tool[] = [
     {
         id: 'mini-piano',
         title: 'Mini Piano',
-        description: 'Play an 88-key piano right in your browser with touch and keyboard support.',
+        description: 'Play an 88-key piano with your keyboard or touchscreen.',
         path: '/tools/mini-piano',
         createdAt: '2026-01-21T10:00:00-05:00',
         emoji: '🎹',
@@ -43,7 +43,7 @@ export const tools: Tool[] = [
     {
         id: 'chromatic-tuner',
         title: 'Chromatic Tuner',
-        description: 'Tune any instrument with real-time pitch detection and cents display.',
+        description: 'Check your pitch in real time and see how many cents sharp or flat you are.',
         path: '/tools/chromatic-tuner',
         createdAt: '2026-01-22T10:00:00-05:00',
         emoji: '🎸',
@@ -51,7 +51,7 @@ export const tools: Tool[] = [
     {
         id: 'json-formatter',
         title: 'JSON Formatter',
-        description: 'Paste unformatted or minified JSON and get beautifully formatted output.',
+        description: 'Format raw or minified JSON with consistent indentation.',
         path: '/tools/json-formatter',
         createdAt: '2026-02-07T10:00:00-05:00',
         emoji: '🔧',
@@ -59,7 +59,7 @@ export const tools: Tool[] = [
     {
         id: 'qr-code-creator',
         title: 'QR Code Creator',
-        description: 'Generate QR codes for URLs, WiFi, contacts, and more with your brand logo.',
+        description: 'Create QR codes for URLs, WiFi, and contacts with your own logo.',
         path: '/tools/qr-code-creator',
         createdAt: '2026-02-09T10:00:00-05:00',
         emoji: '📱',
