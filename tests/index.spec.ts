@@ -69,6 +69,43 @@ test('sorting and switching views preserve the filtered tools and dates', async 
     await expect(titles).toHaveText(['Mini Piano']);
 });
 
+test('the directory remembers the selected view after reopening', async ({ page, context }) => {
+    await page.getByRole('button', { name: 'List view' }).click();
+    await page.close();
+
+    const reopened = await context.newPage();
+    await reopened.goto('/');
+    const grid = reopened.locator('#tool-grid');
+    const listButton = reopened.getByRole('button', { name: 'List view' });
+    const gridButton = reopened.getByRole('button', { name: 'Grid view' });
+    await expect(grid).toHaveClass('list-view');
+    await expect(listButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(gridButton).toHaveAttribute('aria-pressed', 'false');
+
+    await gridButton.click();
+    await reopened.reload();
+    await expect(grid).not.toHaveClass('list-view');
+    await expect(gridButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(listButton).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('tabs share the view and fall back to grid for invalid preferences', async ({
+    page,
+    context,
+}) => {
+    const other = await context.newPage();
+    await other.goto('/');
+    const grid = other.locator('#tool-grid');
+    await page.getByRole('button', { name: 'List view' }).click();
+    await expect(grid).toHaveClass('list-view');
+    await page.evaluate(() => localStorage.setItem('keeler-tool-view', 'unknown'));
+    await expect(grid).not.toHaveClass('list-view');
+    await expect(other.getByRole('button', { name: 'Grid view' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+    );
+});
+
 test('pins stay first across views, sorting, search and reloads', async ({ page, isMobile }) => {
     const titles = page.locator('h3:visible');
     const piano = page.getByRole('button', { name: 'Pin Mini Piano' });
@@ -154,7 +191,7 @@ test('tabs share pins and ignore duplicate or retired tool IDs', async ({ page, 
     await expect(page.getByRole('button', { name: /^Pin /, pressed: true })).toHaveCount(0);
 });
 
-test('pins still work for this page when local storage is blocked', async ({ page }) => {
+test('pins and view controls still work when local storage is blocked', async ({ page }) => {
     await page.addInitScript(() => {
         Object.defineProperty(window, 'localStorage', {
             get() {
@@ -163,6 +200,9 @@ test('pins still work for this page when local storage is blocked', async ({ pag
         });
     });
     await page.reload();
+    await page.getByRole('button', { name: 'List view' }).click();
+    await expect(page.locator('#tool-grid')).toHaveClass('list-view');
+    await expect(page.getByRole('status')).toContainText('Could not save the view');
     await page.getByRole('button', { name: 'Pin Mini Piano' }).click();
     await expect(page.locator('h3').first()).toHaveText('Mini Piano');
     await expect(page.getByRole('status')).toContainText('Could not save pins');
