@@ -9,6 +9,7 @@ These rules apply to new tools and full redesigns. Leave existing Astro tools in
 - **Own the design.** Choose the layout, visual style, and interactions that suit the task. A tool can take over the screen, use audio, draw on a canvas, or offer a detailed workspace. It can be as elaborate as the problem warrants. You don’t need to match the homepage or any other tool.
 - **Consider Jeremy’s electric blue (`#24D1F8`).** It’s his signature color. Try it on a primary control, a live indicator, or the link back to tools. Use it where it fits the design and keep text legible. You still own the palette.
 - **Ship one standalone HTML file.** Put the entire tool in `src/pages/tools/<id>.html`. Inline the CSS, JavaScript, and assets. Use native browser APIs. Don’t import the site’s layout or header, load packages or external assets, or rely on network services. The tool must work when someone opens the file offline.
+- **Keep data small.** Embed all required data in the same HTML file. Keep it small enough to review and store in GitHub and cache offline. Prefer calculating results from compact inputs over committing large lookup tables or raw datasets.
 - **Make the way back obvious.** Include a visible, keyboard-accessible link to `/` with a clear name such as “Back to tools.” You choose its placement and appearance. Keep it easy to reach on mobile and in any full-screen view.
 
 ## Adding or redesigning a tool
