@@ -57,6 +57,7 @@ async function instrument(page: Page) {
             } as GeolocationPosition);
         });
         window.addEventListener('deny', () => fail({ code: 1 } as GeolocationPositionError));
+        window.addEventListener('interrupt', () => (gain.context as AudioContext).suspend());
         window.addEventListener('inspect', () => {
             document.body.dataset.volume = String(gain.gain.value);
             document.body.dataset.polls = String(polls);
@@ -225,4 +226,77 @@ test('built file runs offline without other requests', async ({ page, context })
     await page.locator('#stop').click();
     await expect(page.locator('#status')).toHaveText('Replay');
     expect(requests).toEqual([]);
+});
+
+test('alarms when repeated coarse fixes cannot resolve the radius', async ({ page }) => {
+    await page.clock.install();
+    await instrument(page);
+    await page.goto(path);
+    await arm(page);
+    await fix(page);
+    for (let i = 0; i < 2; i++) {
+        await page.clock.fastForward(11_000);
+        await fix(page, 0, 0, 50);
+    }
+    await expect(page.locator('#status')).toHaveText('Armed');
+    await page.clock.fastForward(10_000);
+    await expect(page.locator('#alert')).toContainText('GPS accuracy');
+    expect((await inspect(page)).volume).toBe('1');
+});
+
+test('keeps the track in memory if storage fills up and releases the watch on cancel', async ({
+    page,
+}) => {
+    await instrument(page);
+    await page.addInitScript(() => {
+        Storage.prototype.setItem = () => {
+            throw new DOMException('Full', 'QuotaExceededError');
+        };
+    });
+    await page.goto(path);
+    await arm(page);
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await fix(page);
+    await expect(page.locator('#status')).toHaveText('Preview');
+    await arm(page);
+    await fix(page);
+    await expect(page.locator('#notice')).toContainText('Storage unavailable');
+    await fix(page, 0, -20);
+    await expect(page.locator('#status')).toHaveText('Alarm');
+    await page.locator('#stop').click();
+    await expect(page.locator('#time')).toContainText('2 of 2');
+    await page.locator('#new').click();
+    await page.locator('#last').click();
+    await expect(page.locator('#time')).toContainText('2 of 2');
+});
+
+test('monitors browser geolocation and jumps to a brief crossing in replay', async ({
+    page,
+    context,
+}) => {
+    await context.grantPermissions(['geolocation']);
+    const origin = { latitude: 39.4, longitude: -75.9, accuracy: 3 };
+    await context.setGeolocation(origin);
+    await page.goto(path);
+    await page.locator('#bearing').fill('180');
+    await page.locator('#arm').click();
+    await expect(page.locator('#status')).toHaveText('Armed');
+    await context.setGeolocation({ ...origin, latitude: 39.4002 });
+    await expect(page.locator('#status')).toHaveText('Alarm');
+    await context.setGeolocation(origin);
+    await expect(page.locator('#range')).toHaveText('60 ft');
+    await page.locator('#stop').click();
+    await page.getByRole('button', { name: /First crossing/ }).click();
+    await expect(page.locator('#remaining')).toContainText('Outside by');
+});
+
+test('shows interrupted audio and restores sound on a user gesture', async ({ page }) => {
+    await instrument(page);
+    await page.goto(path);
+    await arm(page);
+    await fix(page);
+    await page.evaluate(() => window.dispatchEvent(new Event('interrupt')));
+    await expect(page.locator('#status')).toHaveText('Sound off');
+    await page.getByRole('button', { name: 'Restore sound' }).click();
+    await expect(page.locator('#status')).toHaveText('Armed');
 });

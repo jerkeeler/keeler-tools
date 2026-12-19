@@ -84,7 +84,7 @@
                 opacity: 0.55;
                 cursor: default;
             }
-            :focus-visible {
+            :focus-visible:not(h2) {
                 outline: 3px solid var(--gold);
                 outline-offset: 3px;
             }
@@ -247,9 +247,11 @@
                 color: var(--text);
             }
             #margin,
-            #status.live,
-            .accent {
+            #status.live {
                 color: var(--cyan);
+            }
+            #scope.outside + .legend::before {
+                border-color: var(--red);
             }
             #scope.outside,
             #margin.outside,
@@ -491,6 +493,20 @@
                     flex-wrap: wrap;
                     gap: 4px;
                 }
+                #monitor dl {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 12px;
+                }
+                #monitor dl .row {
+                    display: block;
+                    font-size: 14px;
+                    padding: 0;
+                    border: none;
+                }
+                #stop.ringing {
+                    grid-row: 3;
+                }
                 #status.danger {
                     background: #411e29;
                 }
@@ -633,7 +649,7 @@
             <section id="panel" aria-label="Alarm controls">
                 <form id="setup" class="stack">
                     <div class="row">
-                        <h2>Set anchor</h2>
+                        <h2 tabindex="-1">Set anchor</h2>
                         <div class="units" role="group" aria-label="Distance units">
                             <button type="button" id="feet" aria-pressed="true">ft</button>
                             <button type="button" id="meters" aria-pressed="false">m</button>
@@ -757,6 +773,7 @@
                         <div class="row"><small id="start"></small><small id="end"></small></div>
                     </div>
                     <button id="play">Play track</button>
+                    <button id="crossing" hidden></button>
                     <button id="new" class="primary">New alarm</button>
                     <button id="forget">Delete track</button>
                 </div>
@@ -768,7 +785,7 @@
                     <span
                         ><strong>Keep this page open and unlocked.</strong> Locking your phone or
                         switching apps can stop GPS and sound. Test your volume and use a backup
-                        alarm.</span
+                        alarm. Allow for GPS error and where you’ll keep the phone on board.</span
                     >
                 </p>
             </section>
@@ -851,7 +868,7 @@
                 const outside = range > limit;
                 const scale = Math.min(
                     186 / limit,
-                    168 / Math.max(range, track && $('setup').hidden ? track.max : 0)
+                    168 / Math.max(range, points.length ? track.max : 0)
                 );
                 const x = point.east * scale;
                 const y = -point.north * scale;
@@ -895,7 +912,7 @@
                 $('feet').setAttribute('aria-pressed', unit === 'ft');
                 $('meters').setAttribute('aria-pressed', unit === 'm');
                 const offset = initialOffset(meters(distance.value), Number(bearing.value || 315));
-                plot(offset, meters(radius.value || 1));
+                plot(offset, meters(Math.max(1, Number(radius.value))));
             }
 
             function changeUnit(next) {
@@ -951,6 +968,8 @@
             $('compass').onclick = async () => {
                 const unavailable =
                     'Compass unavailable. Enter the bearing in degrees clockwise from true north.';
+                bearing.value = '';
+                preview();
                 $('compass').disabled = true;
                 $('hint').textContent =
                     'Hold steady and point the top of your phone at the anchor…';
@@ -976,7 +995,6 @@
             let sound;
             let testTimer;
             function prepareAudio() {
-                if (sound) return sound.context.resume();
                 const context = new AudioContext();
                 const gain = context.createGain();
                 gain.gain.value = 0;
@@ -1012,15 +1030,17 @@
             $('test').onclick = async () => {
                 if (sound) return closeAudio();
                 notify();
+                let test;
                 try {
                     const pending = prepareAudio();
-                    const test = sound;
+                    test = sound;
                     $('test').querySelector('span').textContent = 'Stop test';
                     await pending;
                     if (sound !== test || session) return;
                     sound.gain.gain.value = 1;
                     testTimer = setTimeout(closeAudio, 2000);
                 } catch {
+                    if (session || (test && sound !== test)) return;
                     closeAudio();
                     notify('Sound unavailable. Check audio permissions and try again.');
                 }
@@ -1048,10 +1068,22 @@
                 $('wake').textContent = session.lock ? 'Held awake' : 'May lock';
                 $('wake').classList.toggle('warning', !session.lock);
                 if (!session.point) return;
+                if (!session.alert) {
+                    const status = running ? 'Armed' : 'Sound off';
+                    if ($('status').textContent !== status) {
+                        $('status').textContent = status;
+                        $('status').className = running ? 'live' : 'danger';
+                    }
+                }
                 const age = Date.now() - session.point.time;
                 $('age').textContent = Math.max(0, Math.floor(age / 1000)) + ' s ago';
-                if (age >= staleMs)
+                if (age >= staleMs) {
                     alarm('GPS lost for 30 seconds. Check your position immediately.');
+                } else if (Date.now() - session.lastAccurate >= staleMs) {
+                    alarm(
+                        'GPS accuracy worse than the radius for 30 seconds. Check your position.'
+                    );
+                }
             }
 
             $('restore').onclick = () => sound.context.resume().then(updateHealth, updateHealth);
@@ -1088,6 +1120,23 @@
                 }
             }
 
+            function setOrigin(active, coords) {
+                if (coords.accuracy >= active.limit - active.length) {
+                    active.failure =
+                        'GPS uncertainty exceeds the starting margin. Wait for better accuracy or check your settings.';
+                    notify(active.failure);
+                    return false;
+                }
+                active.origin = coords;
+                track = { unit, limit: active.limit, points: [], max: 0 };
+                $('heading').textContent = 'Monitoring';
+                $('stop').textContent = 'Stop alarm';
+                $('recording').textContent =
+                    'Saving the latest track here every 10 seconds. The alarm also sounds after 30 seconds without a GPS fix accurate to within the radius.';
+                notify();
+                return true;
+            }
+
             function onFix(active, { coords, timestamp }) {
                 if (
                     active !== session ||
@@ -1098,23 +1147,8 @@
                 updateHealth();
                 const { accuracy } = coords;
                 $('accuracy').textContent = '±' + format(accuracy);
-                if (!active.origin) {
-                    if (accuracy >= active.limit - active.length) {
-                        active.failure =
-                            'GPS uncertainty exceeds the starting margin. Wait for better accuracy or check your settings.';
-                        notify(active.failure);
-                        return;
-                    }
-                    active.origin = coords;
-                    track = { unit, limit: active.limit, points: [], max: 0 };
-                    $('status').textContent = 'Armed';
-                    $('status').className = 'live';
-                    $('heading').textContent = 'Monitoring';
-                    $('stop').textContent = 'Stop alarm';
-                    $('recording').textContent =
-                        'Saving the latest track on this device every 10 seconds. GPS loss for 30 seconds also triggers the alarm.';
-                    notify();
-                }
+                if (!active.origin && !setOrigin(active, coords)) return;
+                if (accuracy < active.limit) active.lastAccurate = timestamp;
                 const point = {
                     ...offsetFromAnchor(active.origin, active.initial, coords),
                     time: timestamp,
@@ -1125,9 +1159,10 @@
                 if (outside) alarm('Boat outside the alarm radius. Check for anchor drag.');
                 const peak = range > track.max;
                 track.max = Math.max(track.max, range);
+                // Allow for jitter between successive GPS polls.
                 if (
                     active.outside !== outside ||
-                    timestamp - track.points.at(-1).time >= sampleMs ||
+                    timestamp - track.points.at(-1).time >= sampleMs - 500 ||
                     (outside && peak)
                 ) {
                     savePoint(point);
@@ -1177,12 +1212,16 @@
                 showPanel('monitor');
                 $('alert').hidden = true;
                 $('heading').textContent = 'Finding GPS…';
-                $('heading').focus();
+                $('heading').focus({ preventScroll: true });
+                $('display').scrollIntoView({ block: 'nearest' });
                 $('status').textContent = 'Not armed';
                 $('stop').textContent = 'Cancel';
                 $('stop').className = '';
                 $('recording').textContent = 'Stay at the bow until the alarm is armed.';
                 $('age').textContent = $('accuracy').textContent = '—';
+                $('audio').textContent = $('wake').textContent = 'Checking…';
+                $('restore').hidden = true;
+                $('accuracy').classList.remove('warning');
                 active.timeout = setTimeout(() => {
                     if (session !== active || active.point) return;
                     stopWatch();
@@ -1246,7 +1285,7 @@
                 $('status').textContent = 'Preview';
                 unit = $('feet').getAttribute('aria-pressed') === 'true' ? 'ft' : 'm';
                 preview();
-                distance.focus({ preventScroll: true });
+                $('setup').querySelector('h2').focus();
             }
 
             const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
@@ -1264,13 +1303,26 @@
 
             function showReplay() {
                 showPanel('replay');
-                $('replay').querySelector('h2').focus();
+                $('replay').querySelector('h2').focus({ preventScroll: true });
+                $('display').scrollIntoView({ block: 'nearest' });
                 $('status').textContent = 'Replay';
                 unit = track.unit;
                 const { points, max } = track;
                 seek.max = points.length - 1;
                 seek.value = seek.max;
                 $('play').disabled = points.length < 2;
+                const first = points.findIndex((p) => Math.hypot(p.east, p.north) > track.limit);
+                $('crossing').hidden = first < 0;
+                if (first >= 0) {
+                    $('crossing').textContent =
+                        'First crossing · ' + clock.format(points[first].time);
+                    $('crossing').onclick = () => {
+                        pause();
+                        seek.value = first;
+                        renderFrame();
+                        $('display').scrollIntoView({ block: 'nearest' });
+                    };
+                }
                 $('start').textContent = clock.format(points[0].time);
                 $('end').textContent = clock.format(points.at(-1).time);
                 const date = new Date(points[0].time).toLocaleDateString();
