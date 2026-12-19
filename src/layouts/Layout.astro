@@ -10,7 +10,7 @@ const currentUrl = new URL(Astro.url.pathname, siteUrl).toString();
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class:list={{ 'directory-page': directory }}>
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width" />
@@ -30,8 +30,10 @@ const currentUrl = new URL(Astro.url.pathname, siteUrl).toString();
                 --color-accent: var(--color-brand);
             }
 
-            root {
-                color-scheme: light;
+            html.directory-page {
+                --color-background: #060d18;
+                background-color: var(--color-background);
+                color-scheme: dark;
             }
 
             body {
@@ -40,7 +42,7 @@ const currentUrl = new URL(Astro.url.pathname, siteUrl).toString();
         </style>
 
         <!-- Theme Color -->
-        <meta name="theme-color" content="#24d1f8" />
+        <meta name="theme-color" content={directory ? '#060d18' : '#24d1f8'} />
 
         <!-- Favicons -->
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -113,8 +115,21 @@ const currentUrl = new URL(Astro.url.pathname, siteUrl).toString();
             </footer>}
         </div>
 
-        <!-- Service Worker Registration -->
         <script>
+            async function requestPersistentStorage() {
+                const standalone =
+                    matchMedia('(display-mode: standalone)').matches ||
+                    ('standalone' in navigator && navigator.standalone);
+                if (!standalone || !navigator.storage?.persist) return;
+
+                if (await navigator.storage.persisted?.()) return;
+                await navigator.storage.persist();
+            }
+
+            requestPersistentStorage().catch((error) => {
+                console.warn('Could not request persistent storage', error);
+            });
+
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
                     // Skip service worker registration on localhost for easier development
