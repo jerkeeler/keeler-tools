@@ -34,8 +34,7 @@ test('follows Maryland time, selects tide events and returns home', async ({ pag
     await expect(page.locator('#direction')).toHaveText('High tide');
 
     const slider = page.getByRole('slider');
-    await slider.click();
-    await expect(time).toHaveValue(/^(11:5\d|12:0\d)$/);
+    await expect(page.locator('#tag')).toHaveText('10:30 AM');
     await slider.press('Home');
     await slider.press('ArrowRight');
     await expect(time).toHaveValue('00:01');
@@ -51,6 +50,52 @@ test('follows Maryland time, selects tide events and returns home', async ({ pag
     await expect(page).toHaveURL('/');
 });
 
+test('keeps the selection centered while dragging, scrolling and tapping across dates', async ({
+    page,
+    isMobile,
+}) => {
+    await page.goto(path);
+    const slider = page.getByRole('slider');
+    const date = page.getByLabel('Harbor date');
+    const time = page.getByLabel('Harbor time');
+    const timeline = page.locator('#timeline');
+    const centered = async () => {
+        const plot = await page.locator('#plot').boundingBox();
+        const marker = await page.locator('#marker').boundingBox();
+        expect(marker!.x + marker!.width / 2).toBeCloseTo(plot!.x + plot!.width / 2, 0);
+    };
+    await centered();
+    await date.fill('2026-12-31');
+    await time.fill('23:30');
+    await centered();
+    await slider.scrollIntoViewIfNeeded();
+    const rect = (await slider.boundingBox())!;
+    const x = rect.x + rect.width / 2;
+    const y = rect.y + rect.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - rect.width / 4, y, { steps: 6 });
+    await page.mouse.up();
+    await expect(date).toHaveValue('2027-01-01');
+    await expect(time).toHaveValue(/^05:(2[4-9]|3[0-6])$/);
+    await centered();
+    const offset = await timeline.getAttribute('transform');
+    const scroll = (deltaX: number) =>
+        isMobile ? slider.dispatchEvent('wheel', { deltaX }) : page.mouse.wheel(deltaX, 0);
+    await scroll(rect.width / 8);
+    await expect(time).toHaveValue(/^08:(2[0-9]|3[0-9])$/);
+    await expect(timeline).not.toHaveAttribute('transform', offset!);
+    await centered();
+    await slider.click({ position: { x: rect.width / 4, y: 60 } });
+    await expect(time).toHaveValue(/^02:(2[0-9]|3[0-9])$/);
+    await scroll(-rect.width / 4);
+    await expect(date).toHaveValue('2026-12-31');
+    await centered();
+    await page.getByRole('button', { name: 'Now' }).click();
+    await expect(time).toHaveValue('12:45');
+    await centered();
+});
+
 test('handles both Maryland clock changes', async ({ page }) => {
     await page.goto(path);
     const time = page.getByLabel('Harbor time');
@@ -60,10 +105,11 @@ test('handles both Maryland clock changes', async ({ page }) => {
     await time.fill('02:15');
     await expect(page.getByRole('status')).toContainText('jump forward');
     await expect(time).toHaveValue('03:15');
-    await expect(slider).toHaveAttribute('aria-valuemax', '1379');
+    await time.fill('01:45');
+    await slider.press('PageUp');
+    await expect(time).toHaveValue('03:45');
     await date.fill('2026-11-01');
     await time.fill('01:30');
-    await expect(slider).toHaveAttribute('aria-valuemax', '1499');
     await expect(page.locator('#zone')).toHaveText('EDT');
     await slider.press('PageUp');
     await expect(time).toHaveValue('01:30');
@@ -96,9 +142,15 @@ test('matches NOAA predictions and bounds day navigation offline', async ({ page
     }
     await date.fill('1900-01-01');
     await expect(page.getByRole('button', { name: 'Previous day' })).toBeDisabled();
+    await page.getByRole('slider').press('Home');
+    await page.getByRole('slider').press('ArrowLeft');
+    await expect(date).toHaveValue('1900-01-01');
+    await expect(page.getByLabel('Harbor time')).toHaveValue('00:00');
     await date.fill('2099-12-31');
     await expect(page.getByRole('button', { name: 'Next day' })).toBeDisabled();
     await page.getByRole('slider').press('End');
+    await page.getByRole('slider').press('ArrowRight');
+    await expect(date).toHaveValue('2099-12-31');
     await expect(page.getByLabel('Harbor time')).toHaveValue('23:59');
     await expect(page.locator('#next')).toContainText(/tide in/);
     await expect(page.getByRole('link', { name: 'Back to tools' })).toHaveAttribute('href', '/');
@@ -117,11 +169,11 @@ test('respects reduced motion, plays and pauses waves, and explains the station'
             }
             return canvas.toDataURL() !== before;
         });
-    expect(await wavesMove()).toBe(false);
+    await expect.poll(wavesMove).toBe(false);
     await page.getByRole('button', { name: 'Play animation' }).click();
     await expect.poll(wavesMove).toBe(true);
     await page.getByRole('button', { name: 'Pause animation' }).click();
-    expect(await wavesMove()).toBe(false);
+    await expect.poll(wavesMove).toBe(false);
     await page.getByRole('button', { name: 'About tides' }).click();
     await expect(page.getByRole('dialog')).toContainText('Town Point Wharf');
     await page.getByRole('button', { name: 'Close' }).click();

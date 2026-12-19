@@ -353,10 +353,15 @@
             }
             #scrub {
                 position: absolute;
-                inset: 0 0 0 44px;
+                inset: 0 36px;
                 touch-action: pan-y;
-                cursor: crosshair;
+                cursor: grab;
+                user-select: none;
+                overscroll-behavior-x: contain;
                 border-radius: 8px;
+            }
+            #scrub:active {
+                cursor: grabbing;
             }
             #events {
                 display: flex;
@@ -702,11 +707,17 @@
                                 <stop stop-color="#24d1f8" stop-opacity=".34" />
                                 <stop offset="1" stop-color="#24d1f8" stop-opacity=".015" />
                             </linearGradient>
+                            <clipPath id="window"><rect id="bounds" /></clipPath>
                         </defs>
                         <g id="grid"></g>
-                        <path id="area" fill="url(#fill)" />
-                        <path id="curve" stroke="#42dcff" stroke-width="2.8" />
-                        <g id="extremes"></g>
+                        <g clip-path="url(#window)">
+                            <g id="timeline">
+                                <path id="area" fill="url(#fill)" />
+                                <path id="curve" stroke="#42dcff" stroke-width="2.8" />
+                                <g id="extremes"></g>
+                            </g>
+                        </g>
+                        <g id="ticks"></g>
                         <g id="cursor">
                             <path id="guide" stroke="#b2eeff" stroke-dasharray="4 5" />
                             <circle id="halo" r="13" fill="#4edfff" fill-opacity=".26" />
@@ -728,6 +739,7 @@
                         role="slider"
                         tabindex="0"
                         aria-label="Tide chart time"
+                        title="Drag or scroll sideways to change the time"
                         aria-valuemin="0"
                     ></div>
                 </div>
@@ -757,7 +769,8 @@
                 depth. Do not use them for navigation.
             </p>
             <p>
-                Drag the chart or select a high or low to change the time. Choose Now to follow the
+                The chart shows 12 hours on either side of the selected time. Drag or scroll
+                sideways to move through time, or tap a point to center it. Choose Now to follow the
                 current tide.
             </p>
         </dialog>
@@ -880,6 +893,14 @@
             const dateInput = byId('date');
             const timeInput = byId('time');
             const slider = byId('scrub');
+            const firstTime = midnight(Date.parse(dateInput.min));
+            const lastTime = midnight(Date.parse(dateInput.max) + day) - minute;
+            const shortDate = new Intl.DateTimeFormat('en-US', {
+                timeZone: zone,
+                month: 'short',
+                day: 'numeric',
+            });
+            slider.setAttribute('aria-valuemax', (lastTime - firstTime) / minute);
             let chart,
                 selected,
                 live = true;
@@ -906,7 +927,7 @@
                 const step = 10 * minute;
                 let before = height(start - 2 * step);
                 let value = height(start - step);
-                for (let t = start; t <= end + 12 * hour; t += step) {
+                for (let t = start; t <= end + step; t += step) {
                     const after = height(t);
                     const high = value > before;
                     const rising = after > value;
@@ -934,62 +955,73 @@
                 const start = midnight(utcDate);
                 const end = midnight(utcDate + day);
                 const height = tideModel(new Date(utcDate).getUTCFullYear());
-                const events = tideEvents(height, start, end);
-                const today = events.filter((event) => event.time < end);
-                chart = { date, start, end, height, events, today };
+                // Cache enough curve on both sides to pan through the whole date by translation.
+                const from = start - day / 2;
+                const until = end + day / 2;
+                const events = tideEvents(height, from, until);
+                chart = { date, start, end, height, events, from, until };
                 byId('prev').disabled = date === dateInput.min;
                 byId('following').disabled = date === dateInput.max;
-                slider.setAttribute('aria-valuemax', (end - start) / minute - 1);
-                byId('events').replaceChildren(
-                    ...today.map((event) => {
-                        const button = document.createElement('button');
-                        button.className = event.high ? 'event' : 'event low';
-                        const label = event.high ? 'High tide' : 'Low tide';
-                        const stamp =
-                            clock.format(event.time) +
-                            (end - start > day ? ' ' + harborTime(event.time).zone : '');
-                        button.innerHTML = `<span class="event-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="${event.high ? 'M12 14V3m-4 4 4-4 4 4' : 'M12 3v11m-4-4 4 4 4-4'}M2 19q2.5 2 5 0t5 0 5 0 5 0"/></svg></span>
-        <span><span class="event-name">${label}</span><strong>${stamp}</strong><small>${formatFeet(event.feet)} ft</small></span>`;
-                        button.onclick = () => selectTime(event.time);
-                        return button;
-                    })
-                );
                 drawPlot();
             }
 
+            function eventButton(event) {
+                const button = document.createElement('button');
+                button.className = event.high ? 'event' : 'event low';
+                const label = event.high ? 'High tide' : 'Low tide';
+                const local = harborTime(event.time);
+                const date = local.date === chart.date ? '' : ' · ' + shortDate.format(event.time);
+                const stamp =
+                    clock.format(event.time) +
+                    (chart.end - chart.start > day ? ' ' + local.zone : '');
+                button.innerHTML = `<span class="event-icon"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="${event.high ? 'M12 14V3m-4 4 4-4 4 4' : 'M12 3v11m-4-4 4 4 4-4'}M2 19q2.5 2 5 0t5 0 5 0 5 0"/></svg></span>
+                    <span><span class="event-name">${label}${date}</span><strong>${stamp}</strong><small>${formatFeet(event.feet)} ft</small></span>`;
+                button.onclick = () => selectTime(event.time);
+                return button;
+            }
+
             function drawPlot() {
-                const { start, end, today, height } = chart;
-                const width = byId('plot').clientWidth;
+                const { start, from, until, events, height } = chart;
+                const width = byId('plot').getBoundingClientRect().width;
                 const bottom = byId('plot').clientHeight - 30;
-                const left = 44,
-                    right = width - 18;
-                slider.style.right = width - right + 'px';
-                const levels = today.map((event) => event.feet).concat(height(start), height(end));
-                const low = Math.min(0, Math.floor(Math.min(...levels)));
-                const high = Math.max(2, Math.ceil(Math.max(...levels)));
-                const x = (time) => left + ((right - left) * (time - start)) / (end - start);
-                const y = (feet) => bottom - ((bottom - 40) * (feet - low)) / (high - low);
-                Object.assign(chart, { x, y, bottom, width });
+                const left = slider.offsetLeft;
+                const center = width / 2;
+                const span = width - 2 * left;
+                const x = (time) => (span * (time - start)) / day;
+                // A fixed scale keeps the waterline steady as highs and lows enter the window.
+                const y = (feet) => bottom - ((bottom - 36) * (feet + 0.6)) / 3.8;
+                Object.assign(chart, { x, y, bottom, center, span });
+                const bounds = byId('bounds');
+                bounds.setAttribute('x', left);
+                bounds.setAttribute('width', span);
+                bounds.setAttribute('height', bottom);
                 let grid = '';
-                for (let n = low; n <= high; n++) {
-                    grid += `<path d="M${left} ${y(n)}H${right}" stroke="#a4c8ec30" stroke-dasharray="3 5"/>
-        <text x="0" y="${y(n) + 4}">${n} ft</text>`;
-                }
-                const step = width < 530 ? 6 : 3;
-                for (let n = 0; n <= 24; n += step) {
-                    const time = n === 0 ? start : end - (24 - n) * hour;
-                    grid += `<text x="${x(time)}" y="${bottom + 24}" text-anchor="middle">${n % 12 || 12} ${n < 12 || n === 24 ? 'AM' : 'PM'}</text>`;
+                for (let n = 0; n <= 3; n++) {
+                    grid += `<path d="M${left} ${y(n)}h${span}" stroke="#a4c8ec30" stroke-dasharray="3 5"/>
+                        <text x="0" y="${y(n) + 4}">${n} ft</text>`;
                 }
                 byId('grid').innerHTML = grid;
+                const step = width < 530 ? 6 : 3;
+                chart.ticks = [];
+                for (let t = from; t <= until; t += hour) {
+                    const n = Number(harborTime(t).time.slice(0, 2));
+                    if (n % step || t < firstTime || t > lastTime) continue;
+                    const label =
+                        n === 0 ? shortDate.format(t) : (n % 12 || 12) + (n < 12 ? ' AM' : ' PM');
+                    chart.ticks.push({ time: t, label });
+                }
                 let path = '';
-                for (let t = start; t <= end; t += 5 * minute) {
+                const first = Math.max(firstTime, from);
+                const last = Math.min(lastTime + minute, until);
+                for (let t = first; t <= last; t += 5 * minute) {
                     path +=
-                        (t === start ? 'M' : 'L') + x(t).toFixed(2) + ' ' + y(height(t)).toFixed(2);
+                        (t === first ? 'M' : 'L') + x(t).toFixed(2) + ' ' + y(height(t)).toFixed(2);
                 }
                 byId('curve').setAttribute('d', path);
-                byId('area').setAttribute('d', path + `V${bottom}H${left}Z`);
-                byId('extremes').innerHTML = today
+                byId('area').setAttribute('d', path + `V${bottom}H${x(first)}Z`);
+                byId('extremes').innerHTML = events
+                    .filter((event) => event.time >= firstTime && event.time <= lastTime)
                     .map(
                         (event) =>
                             `<circle cx="${x(event.time)}" cy="${y(event.feet)}" r="4.4" stroke="${event.high ? '#6eeaff' : '#c5adff'}" stroke-width="2.5" fill="#14273c"/>`
@@ -997,12 +1029,33 @@
                     .join('');
             }
 
+            function panPlot() {
+                const { x, center, ticks, bottom, events } = chart;
+                const offset = center - x(selected);
+                byId('timeline').setAttribute('transform', `translate(${offset},0)`);
+                const visible = ({ time }) =>
+                    Math.abs(time - selected) <= day / 2 && time >= firstTime && time <= lastTime;
+                byId('ticks').innerHTML = ticks
+                    .filter(visible)
+                    .map(
+                        ({ time, label }) =>
+                            `<text x="${offset + x(time)}" y="${bottom + 24}" text-anchor="middle">${label}</text>`
+                    )
+                    .join('');
+                const shown = events.filter(visible);
+                if (chart.first === shown[0] && chart.count === shown.length) return;
+                chart.first = shown[0];
+                chart.count = shown.length;
+                byId('events').replaceChildren(...shown.map(eventButton));
+            }
+
             function formatFeet(feet) {
                 return (Math.abs(feet) < 0.005 ? 0 : feet).toFixed(2);
             }
 
             function showReading() {
-                const { start, height, events, x, y, width, bottom } = chart;
+                const { height, events, center, y, bottom } = chart;
+                panPlot();
                 const feet = height(selected);
                 const current = events.find((event) => event.time === selected);
                 const next = events.find((event) => event.time > selected);
@@ -1021,22 +1074,19 @@
                 );
                 byId('next').innerHTML =
                     `${next.high ? 'High' : 'Low'} tide in <strong>${remaining}</strong><span>·</span>${formatFeet(next.feet)} ft at ${clock.format(next.time)}`;
-                const px = x(selected),
+                const px = center,
                     py = y(feet);
                 byId('guide').setAttribute('d', `M${px} 26V${bottom}`);
                 for (const id of ['marker', 'halo']) {
                     byId(id).setAttribute('cx', px);
                     byId(id).setAttribute('cy', py);
                 }
-                byId('badge').setAttribute(
-                    'transform',
-                    `translate(${Math.max(0, Math.min(width - 80, px - 40))},0)`
-                );
+                byId('badge').setAttribute('transform', `translate(${px - 40},0)`);
                 byId('tag').textContent = clock.format(selected);
-                slider.setAttribute('aria-valuenow', (selected - start) / minute);
+                slider.setAttribute('aria-valuenow', (selected - firstTime) / minute);
                 slider.setAttribute(
                     'aria-valuetext',
-                    `${clock.format(selected)} ${byId('zone').textContent}, ${formatFeet(feet)} feet, ${direction}`
+                    `${chart.date}, ${clock.format(selected)} ${byId('zone').textContent}, ${formatFeet(feet)} feet, ${direction}`
                 );
                 setWaterLevel(feet);
             }
@@ -1098,31 +1148,48 @@
                     selectTime(Date.now(), true);
             }, 1000);
             function scrub(ms) {
-                selectTime(
-                    Math.max(
-                        chart.start,
-                        Math.min(chart.end - minute, Math.round(ms / minute) * minute)
-                    )
+                const time = Math.max(
+                    firstTime,
+                    Math.min(lastTime, Math.round(ms / minute) * minute)
                 );
+                if (time !== selected) selectTime(time);
             }
-            function drag(event) {
-                const rect = slider.getBoundingClientRect();
-                scrub(
-                    chart.start +
-                        ((event.clientX - rect.left) / rect.width) * (chart.end - chart.start)
-                );
-            }
+
+            let drag;
             slider.onpointerdown = (event) => {
+                if (!event.isPrimary || event.button !== 0) return;
                 slider.setPointerCapture(event.pointerId);
-                drag(event);
+                drag = { x: event.clientX, time: selected, moved: false };
             };
             slider.onpointermove = (event) => {
-                if (slider.hasPointerCapture(event.pointerId)) drag(event);
+                if (!slider.hasPointerCapture(event.pointerId)) return;
+                const distance = drag.x - event.clientX;
+                if (!drag.moved && Math.abs(distance) < 4) return;
+                drag.moved = true;
+                scrub(drag.time + (distance * day) / chart.span);
             };
+            slider.onpointerup = (event) => {
+                if (!slider.hasPointerCapture(event.pointerId) || drag.moved) return;
+                const rect = slider.getBoundingClientRect();
+                const distance = event.clientX - rect.left - rect.width / 2;
+                scrub(drag.time + (distance * day) / rect.width);
+            };
+            slider.addEventListener(
+                'wheel',
+                (event) => {
+                    if (event.ctrlKey) return;
+                    const delta = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+                    if (!delta) return;
+                    event.preventDefault();
+                    const unit = [1, 16, chart.span][event.deltaMode];
+                    scrub(selected + (delta * unit * day) / chart.span);
+                },
+                { passive: false }
+            );
             slider.onkeydown = (event) => {
                 const times = {
                     Home: chart.start,
-                    End: chart.end,
+                    End: chart.end - minute,
                     PageUp: selected + hour,
                     PageDown: selected - hour,
                     ArrowLeft: selected - minute,
@@ -1414,7 +1481,7 @@
             }
             function setWaterLevel(feet) {
                 target = (feet - 1.3) * 5;
-                if (paused && width) {
+                if (paused && width && Math.round(level) !== Math.round(target)) {
                     level = target;
                     water(seconds);
                 }
