@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#07121e" />
+        <title>Anchor Alarm · Keeler Tools</title>
+        <style>
+            :root {
+                color-scheme: dark;
+                --cyan: #24d1f8;
+                --gold: #ffc16a;
+                --text: #f2f8ff;
+                --muted: #adbed0;
+                --line: #243a50;
+                --red: #ff8079;
+                font:
+                    16px/1.42 -apple-system,
+                    BlinkMacSystemFont,
+                    'Segoe UI',
+                    sans-serif;
+                color: var(--text);
+                background: #07121e;
+                font-variant-numeric: tabular-nums;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            body {
+                margin: auto;
+                width: min(1140px, 93%);
+                padding: clamp(16px, 4vh, 48px) 0;
+            }
+            header,
+            .row,
+            .actions,
+            .control,
+            button,
+            a,
+            .units,
+            .legend {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            header,
+            .row {
+                justify-content: space-between;
+            }
+            a,
+            button,
+            input {
+                font: inherit;
+                color: inherit;
+            }
+            a,
+            button {
+                font-size: 14px;
+                font-weight: 600;
+                text-decoration: none;
+                min-height: 44px;
+            }
+            a {
+                color: var(--muted);
+            }
+            a:hover {
+                color: var(--cyan);
+            }
+            button {
+                justify-content: center;
+                cursor: pointer;
+                background: #16293c;
+                border: 1px solid #30475e;
+                border-radius: 10px;
+                padding: 0 15px;
+            }
+            button:hover {
+                background: #213c54;
+            }
+            button:disabled {
+                opacity: 0.55;
+                cursor: default;
+            }
+            :focus-visible {
+                outline: 3px solid var(--gold);
+                outline-offset: 3px;
+            }
+            .icon {
+                flex: none;
+                width: 20px;
+                height: 20px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.8;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            h1,
+            h2,
+            p {
+                margin: 0;
+            }
+            h1 {
+                font-size: clamp(28px, 3vw, 38px);
+                letter-spacing: -0.045em;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin: 22px 0;
+            }
+            h1 .icon {
+                color: var(--cyan);
+                width: 1em;
+                height: 1em;
+            }
+            h2 {
+                font-size: 23px;
+                letter-spacing: -0.03em;
+            }
+            main {
+                display: grid;
+                grid-template-columns: minmax(0, 1.62fr) minmax(365px, 1fr);
+                gap: 22px;
+            }
+            section {
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                background: #0e1e2f;
+                min-width: 0;
+            }
+            #display {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            #chart {
+                flex: 1;
+                position: relative;
+                min-height: 430px;
+                isolation: isolate;
+                background:
+                    linear-gradient(#408ab212 1px, transparent 1px) center / 33px 33px,
+                    linear-gradient(90deg, #408ab212 1px, transparent 1px) center / 33px 33px,
+                    radial-gradient(ellipse at center, #103448, #0a1e30 78%);
+            }
+            #water,
+            #scope {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                inset: 0;
+                z-index: -1;
+            }
+            #water {
+                stroke: #39809d;
+                opacity: 0.24;
+                fill: none;
+            }
+            #scope {
+                color: var(--cyan);
+                overflow: visible;
+            }
+            #scope text {
+                font-size: 16px;
+                font-weight: 650;
+                fill: #acc6d7;
+                text-anchor: middle;
+            }
+            #scope .rings {
+                stroke: currentColor;
+                stroke-width: 1;
+                fill: none;
+                opacity: 0.22;
+            }
+            #boundary {
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-dasharray: 7 5;
+                fill: currentColor;
+                fill-opacity: 0.055;
+            }
+            #anchor {
+                color: var(--gold);
+            }
+            #boat {
+                filter: drop-shadow(0 2px 5px #001421);
+            }
+            #status {
+                position: absolute;
+                left: 18px;
+                top: 18px;
+                padding: 6px 11px;
+                background: #081625de;
+                border: 1px solid #31465a;
+                border-radius: 50px;
+                color: #b9cfe0;
+                font-weight: 650;
+                font-size: 12px;
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            #status::before {
+                content: '';
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: currentColor;
+            }
+            .legend {
+                position: absolute;
+                bottom: 15px;
+                left: 20px;
+                gap: 7px;
+                font-size: 12px;
+                color: #c9dbea;
+            }
+            .legend::before {
+                content: '';
+                width: 22px;
+                border-top: 2px dashed var(--cyan);
+            }
+            .metrics {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                padding: 20px 0;
+                border-top: 1px solid var(--line);
+                text-align: center;
+            }
+            .metrics div + div {
+                border-left: 1px solid var(--line);
+            }
+            small,
+            .help,
+            .metrics,
+            .info {
+                color: var(--muted);
+                font-size: 14px;
+            }
+            .metrics b {
+                display: block;
+                font-size: 26px;
+                letter-spacing: -0.03em;
+                color: var(--text);
+            }
+            #margin,
+            #status.live,
+            .accent {
+                color: var(--cyan);
+            }
+            #scope.outside,
+            #margin.outside,
+            #status.danger,
+            .danger {
+                color: var(--red);
+            }
+            #panel {
+                padding: clamp(20px, 2.2vw, 32px);
+                align-self: stretch;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            .stack {
+                display: grid;
+                gap: 20px;
+            }
+            .units {
+                padding: 3px;
+                gap: 2px;
+                border-radius: 10px;
+                background: #071522;
+                border: 1px solid var(--line);
+            }
+            .units button {
+                border: 0;
+                padding: 0;
+                min-width: 46px;
+                min-height: 34px;
+                border-radius: 7px;
+                background: none;
+                color: var(--muted);
+            }
+            .units [aria-pressed='true'] {
+                background: #234158;
+                color: var(--cyan);
+            }
+            label {
+                display: block;
+                font-weight: 600;
+                font-size: 15px;
+                margin-bottom: 8px;
+            }
+            .field {
+                background: #081725;
+                border: 1px solid #30465b;
+                border-radius: 11px;
+                padding: 4px;
+                display: flex;
+                align-items: center;
+                min-width: 0;
+            }
+            .field:focus-within {
+                border-color: var(--cyan);
+            }
+            .field button {
+                min-width: 46px;
+                font-size: 23px;
+                font-weight: 400;
+                padding: 0;
+                border: 0;
+                border-radius: 8px;
+            }
+            .quantity {
+                display: flex;
+                flex: 1;
+                justify-content: center;
+                align-items: baseline;
+                min-width: 0;
+                gap: 5px;
+                color: var(--muted);
+                font-weight: 600;
+            }
+            input[type='number'] {
+                appearance: textfield;
+                background: transparent;
+                border: 0;
+                padding: 4px 0;
+                min-width: 0;
+                width: 3.2ch;
+                color: var(--text);
+                font-size: 22px;
+                font-weight: 600;
+                text-align: center;
+            }
+            input::-webkit-inner-spin-button,
+            input::-webkit-outer-spin-button {
+                appearance: none;
+                margin: 0;
+            }
+            .control .field {
+                flex: 1;
+                min-height: 54px;
+            }
+            #compass {
+                min-height: 54px;
+                color: var(--cyan);
+                flex: 1.4;
+                padding: 0 6px;
+            }
+            .help {
+                margin-top: 8px;
+            }
+            .primary {
+                background: var(--cyan);
+                border-color: transparent;
+                color: #042032;
+                font-size: 17px;
+                min-height: 54px;
+            }
+            .primary:hover {
+                background: #6be4ff;
+            }
+            .info {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                line-height: 1.5;
+            }
+            .info .icon {
+                color: var(--gold);
+                margin-top: 2px;
+                width: 18px;
+                height: 18px;
+            }
+            .info strong,
+            .warning {
+                color: var(--gold);
+            }
+            #notice {
+                margin-top: 16px;
+                color: var(--gold);
+                font-size: 14px;
+            }
+            #alert {
+                padding: 14px;
+                border-radius: 10px;
+                background: #562630;
+                color: #fff;
+                font-weight: 650;
+            }
+            #stop {
+                min-height: 54px;
+                font-size: 17px;
+                color: var(--red);
+                border-color: #a55254;
+                background: #311f2b;
+            }
+            #stop.ringing {
+                color: #260811;
+                background: var(--red);
+            }
+            dl {
+                margin: 0;
+            }
+            dl .row {
+                padding: 13px 0;
+                border-bottom: 1px solid var(--line);
+            }
+            dt {
+                color: var(--muted);
+            }
+            dd {
+                margin: 0;
+                font-weight: 600;
+            }
+            #seek {
+                width: 100%;
+                min-height: 40px;
+                margin: 0;
+                accent-color: var(--cyan);
+            }
+            @media (max-width: 820px) {
+                body {
+                    width: min(94%, 580px);
+                    padding-top: 10px;
+                }
+                main {
+                    grid-template-columns: 100%;
+                    gap: 14px;
+                }
+                #chart {
+                    flex: none;
+                    min-height: 0;
+                    height: clamp(258px, 78vw, 420px);
+                }
+                #status {
+                    left: 9px;
+                    top: 9px;
+                    padding: 4px 7px;
+                    font-size: 11px;
+                    gap: 5px;
+                }
+                .legend {
+                    left: 12px;
+                    bottom: 9px;
+                    font-size: 11px;
+                    gap: 4px;
+                }
+                .legend::before {
+                    width: 14px;
+                }
+                #scope text {
+                    font-size: 20px;
+                }
+                .metrics {
+                    padding: 12px 0;
+                    font-size: 12px;
+                }
+                .metrics b {
+                    font-size: 21px;
+                }
+                .stack {
+                    gap: 15px;
+                }
+                h1 {
+                    margin: 12px 0 16px;
+                }
+                h2 {
+                    font-size: 21px;
+                }
+                #panel {
+                    padding: 17px;
+                }
+                header button {
+                    padding: 0 10px;
+                }
+                header button,
+                a,
+                .actions {
+                    gap: 6px;
+                    font-size: 13px;
+                }
+                section {
+                    border-radius: 15px;
+                }
+                header {
+                    flex-wrap: wrap;
+                    gap: 4px;
+                }
+                #status.danger {
+                    background: #411e29;
+                }
+            }
+            @media (max-width: 390px) {
+                header:has(#last:not([hidden])) {
+                    display: grid;
+                    grid-template-columns: auto 1fr;
+                }
+                #last:not([hidden]) + button span {
+                    position: absolute;
+                    clip-path: inset(50%);
+                    width: 1px;
+                    overflow: hidden;
+                }
+                .actions {
+                    justify-content: end;
+                }
+                #compass {
+                    font-size: 13px;
+                    gap: 5px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <defs>
+                <symbol id="hook" viewBox="0 0 24 24">
+                    <circle cx="12" cy="5" r="3" />
+                    <path d="M12 8v14M7 11h10M2 14q1 6 10 8 9-2 10-8M2 18v-4l4 1m12 0 4-1v4" />
+                </symbol>
+                <symbol id="needle" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="m16 8-2.5 5.5L8 16l2.5-5.5Z" />
+                </symbol>
+            </defs>
+        </svg>
+        <header>
+            <a href="/"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 12H4m7-7-7 7 7 7" /></svg
+                >Back to tools</a
+            >
+            <div class="actions">
+                <button id="last" hidden>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v5l3 2" /></svg
+                    >Last track
+                </button>
+                <button id="test">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14" /></svg
+                    ><span>Test alarm</span>
+                </button>
+            </div>
+        </header>
+        <h1>
+            <svg class="icon" aria-hidden="true"><use href="#hook" /></svg>Anchor Alarm
+        </h1>
+        <main>
+            <section id="display" aria-label="Anchor plot">
+                <div id="chart">
+                    <svg
+                        id="water"
+                        viewBox="0 0 700 480"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                    >
+                        <defs>
+                            <path
+                                id="contour"
+                                d="M-140 376 Q-39 355 -22 263 T46 146 C146 111 74 42 228 19 Q296 12 322 -97"
+                            />
+                        </defs>
+                    </svg>
+                    <div id="status" role="status">Preview</div>
+                    <svg
+                        id="scope"
+                        viewBox="-250 -250 500 500"
+                        role="img"
+                        aria-label="North up. Gold anchor at center, white boat at the phone's position."
+                    >
+                        <g class="rings">
+                            <circle r="208" />
+                            <circle r="125" />
+                            <circle r="62.5" />
+                            <path
+                                d="M0 -202V202M-202 0H202M-142 -142 142 142M142 -142 -142 142"
+                                stroke-dasharray="3 5"
+                            />
+                        </g>
+                        <g id="ticks" stroke="#7194aa"></g>
+                        <path fill="#ff897d" d="M-5-211 0-221 5-211Z" />
+                        <text y="-226" style="fill: #ff978c">N</text>
+                        <text y="238">S</text>
+                        <text x="232" y="6">E</text>
+                        <text x="-232" y="6">W</text>
+                        <circle id="boundary" r="186" />
+                        <path
+                            id="trail"
+                            stroke="#a0ecff"
+                            stroke-width="2.5"
+                            stroke-linejoin="round"
+                            fill="none"
+                        />
+                        <line id="rode" stroke="#ffd394" stroke-width="2" stroke-dasharray="4 5" />
+                        <g id="anchor">
+                            <circle r="23" fill="#3b3430" stroke="currentColor" stroke-width="2" />
+                            <use
+                                href="#hook"
+                                class="icon"
+                                x="-14"
+                                y="-14"
+                                width="28"
+                                height="28"
+                                style="width: 28px; height: 28px"
+                            />
+                        </g>
+                        <g id="boat">
+                            <path
+                                d="M0-29Q18-12 12 22Q0 27-12 22Q-18-12 0-29"
+                                fill="#fbfeff"
+                                stroke="#0a2336"
+                                stroke-width="2"
+                            />
+                            <path fill="#6b9eb5" d="M0-21Q8-10 8-4H-8Q-8-10 0-21" />
+                            <rect x="-8" y="-1" width="16" height="18" rx="3" fill="#183f58" />
+                            <path d="M-6 8H6M0-13V-7" stroke="#9cd3e5" stroke-width="2" />
+                        </g>
+                    </svg>
+                    <div class="legend">Alarm radius</div>
+                </div>
+                <div class="metrics">
+                    <div>To anchor<b id="range"></b></div>
+                    <div>Alarm radius<b id="limit"></b></div>
+                    <div id="remaining">Remaining<b id="margin"></b></div>
+                </div>
+            </section>
+            <section id="panel" aria-label="Alarm controls">
+                <form id="setup" class="stack">
+                    <div class="row">
+                        <h2>Set anchor</h2>
+                        <div class="units" role="group" aria-label="Distance units">
+                            <button type="button" id="feet" aria-pressed="true">ft</button>
+                            <button type="button" id="meters" aria-pressed="false">m</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="distance">Distance to anchor</label>
+                        <div class="field">
+                            <button type="button" data-step="-5" aria-label="Decrease distance">
+                                −
+                            </button>
+                            <div class="quantity">
+                                <input
+                                    type="number"
+                                    id="distance"
+                                    min="0"
+                                    max="9999"
+                                    step="any"
+                                    value="60"
+                                    inputmode="decimal"
+                                    required
+                                /><span>ft</span>
+                            </div>
+                            <button type="button" data-step="5" aria-label="Increase distance">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="bearing">Bearing to anchor</label>
+                        <div class="control">
+                            <div class="field">
+                                <div class="quantity">
+                                    <input
+                                        type="number"
+                                        id="bearing"
+                                        min="0"
+                                        max="360"
+                                        placeholder="—"
+                                        inputmode="numeric"
+                                        required
+                                    />°
+                                </div>
+                            </div>
+                            <button type="button" id="compass">
+                                <svg class="icon" aria-hidden="true"><use href="#needle" /></svg
+                                ><span>Use compass</span>
+                            </button>
+                        </div>
+                        <p class="help" id="hint">
+                            At the bow, hold your phone flat and point its top edge at the anchor.
+                            Tap Use compass or enter a bearing.
+                        </p>
+                    </div>
+                    <div>
+                        <label for="radius">Alarm radius</label>
+                        <div class="field">
+                            <button type="button" data-step="-5" aria-label="Decrease radius">
+                                −
+                            </button>
+                            <div class="quantity">
+                                <input
+                                    type="number"
+                                    id="radius"
+                                    min="1"
+                                    max="9999"
+                                    step="any"
+                                    value="100"
+                                    inputmode="decimal"
+                                    required
+                                /><span>ft</span>
+                            </div>
+                            <button type="button" data-step="5" aria-label="Increase radius">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    <button class="primary" id="arm">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 10a7 7 0 0 1 14 0q0 4 2 7H3q2-3 2-7M10 20q2 3 4 0" /></svg
+                        >Arm alarm
+                    </button>
+                </form>
+                <div id="monitor" class="stack" hidden>
+                    <h2 id="heading" tabindex="-1">Finding GPS…</h2>
+                    <div id="alert" role="alert" hidden></div>
+                    <dl>
+                        <div class="row">
+                            <dt>GPS accuracy</dt>
+                            <dd id="accuracy">—</dd>
+                        </div>
+                        <div class="row">
+                            <dt>Last fix</dt>
+                            <dd id="age">—</dd>
+                        </div>
+                        <div class="row">
+                            <dt>Screen</dt>
+                            <dd id="wake">Checking…</dd>
+                        </div>
+                        <div class="row">
+                            <dt>Audio</dt>
+                            <dd id="audio">Checking…</dd>
+                        </div>
+                    </dl>
+                    <button id="restore" hidden>Restore sound</button>
+                    <button id="stop">Cancel</button>
+                    <p class="help" id="recording"></p>
+                </div>
+                <div id="replay" class="stack" hidden>
+                    <h2 tabindex="-1">Track replay</h2>
+                    <p class="help" id="summary"></p>
+                    <div>
+                        <label for="seek" id="time"></label>
+                        <input
+                            type="range"
+                            id="seek"
+                            min="0"
+                            value="0"
+                            aria-label="Replay position"
+                        />
+                        <div class="row"><small id="start"></small><small id="end"></small></div>
+                    </div>
+                    <button id="play">Play track</button>
+                    <button id="new" class="primary">New alarm</button>
+                    <button id="forget">Delete track</button>
+                </div>
+                <p id="notice" role="alert" hidden></p>
+                <p class="info" style="margin-top: 20px">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M10 4q2-3 4 0l8 15q1 2-2 2H4q-3 0-2-2ZM12 10v4m0 3v.1" />
+                    </svg>
+                    <span
+                        ><strong>Keep this page open and unlocked.</strong> Locking your phone or
+                        switching apps can stop GPS and sound. Test your volume and use a backup
+                        alarm.</span
+                    >
+                </p>
+            </section>
+        </main>
+        <script>
+            'use strict';
+            const $ = (id) => document.getElementById(id);
+            const foot = 0.3048;
+            const radians = Math.PI / 180;
+            const sampleMs = 10_000;
+            const staleMs = 30_000;
+            const storageKey = 'anchor-alarm.track.v1';
+            const distance = $('distance');
+            const radius = $('radius');
+            const bearing = $('bearing');
+            const seek = $('seek');
+            let unit = 'ft';
+            let track;
+            let session;
+            let playback;
+
+            function notify(message = '') {
+                $('notice').textContent = message;
+                $('notice').hidden = !message;
+            }
+
+            function showPanel(id) {
+                for (const name of ['setup', 'monitor', 'replay']) $(name).hidden = name !== id;
+                $('last').hidden = !track || id !== 'setup';
+                $('test').hidden = id === 'monitor';
+                $('status').className = '';
+                notify();
+            }
+
+            function meters(value) {
+                return unit === 'ft' ? value * foot : Number(value);
+            }
+
+            function format(value) {
+                const display = unit === 'ft' ? value / foot : value;
+                return Number(display.toFixed(1)) + ' ' + unit;
+            }
+
+            function decoratePlot() {
+                for (let angle = 0; angle < 360; angle += 3) {
+                    const major = angle % 15 === 0;
+                    $('ticks').insertAdjacentHTML(
+                        'beforeend',
+                        `<path transform="rotate(${angle})" d="M0 -207v${major ? 12 : 5}" stroke-width="${major ? 2 : 1}"/>`
+                    );
+                }
+                for (let i = -5; i <= 7; i++) {
+                    const shift = `translate(${i * 13} ${i * 12})`;
+                    $('water').insertAdjacentHTML(
+                        'beforeend',
+                        `<use href="#contour" transform="${shift}"/><use href="#contour" transform="rotate(180 350 240) ${shift}"/>`
+                    );
+                }
+            }
+
+            // Store east and north offsets in meters. Only the live watch needs the GPS origin.
+            function initialOffset(length, degrees) {
+                const angle = degrees * radians;
+                return { east: -length * Math.sin(angle), north: -length * Math.cos(angle) };
+            }
+
+            function offsetFromAnchor(origin, initial, coords) {
+                const metersPerDegree = 6371000 * radians;
+                const delta = ((coords.longitude - origin.longitude + 540) % 360) - 180;
+                return {
+                    east:
+                        initial.east +
+                        delta * metersPerDegree * Math.cos(origin.latitude * radians),
+                    north: initial.north + (coords.latitude - origin.latitude) * metersPerDegree,
+                };
+            }
+
+            function plot(point, limit, points = [], count = points.length) {
+                const range = Math.hypot(point.east, point.north);
+                const outside = range > limit;
+                const scale = Math.min(
+                    186 / limit,
+                    168 / Math.max(range, track && $('setup').hidden ? track.max : 0)
+                );
+                const x = point.east * scale;
+                const y = -point.north * scale;
+                $('boundary').setAttribute('r', limit * scale);
+                $('rode').setAttribute('x2', x);
+                $('rode').setAttribute('y2', y);
+                $('boat').setAttribute(
+                    'transform',
+                    `translate(${x} ${y}) rotate(${Math.atan2(-x, y) / radians})`
+                );
+                $('anchor').setAttribute('opacity', Math.hypot(x, y) < 34 ? 0.45 : 1);
+                let path = '';
+                for (let i = 0; i < count; i++) {
+                    const p = points[i];
+                    const gap = !i || p.time - points[i - 1].time > staleMs;
+                    path +=
+                        (gap ? 'M' : 'L') +
+                        (p.east * scale).toFixed(2) +
+                        ' ' +
+                        (-p.north * scale).toFixed(2);
+                }
+                $('trail').setAttribute('d', path);
+                $('range').textContent = format(range);
+                $('limit').textContent = format(limit);
+                $('remaining').firstChild.textContent = outside ? 'Outside by' : 'Remaining';
+                $('margin').textContent = format(Math.abs(limit - range));
+                for (const id of ['scope', 'margin']) $(id).classList.toggle('outside', outside);
+            }
+
+            function preview() {
+                bearing.required = Number(distance.value) > 0;
+                radius.setCustomValidity(
+                    Number(radius.value) <= Number(distance.value)
+                        ? 'Set a radius larger than the distance to the anchor.'
+                        : ''
+                );
+                for (const input of [distance, radius]) {
+                    input.style.width = Math.max(3, input.value.length + 0.5) + 'ch';
+                    input.nextElementSibling.textContent = unit;
+                }
+                $('feet').setAttribute('aria-pressed', unit === 'ft');
+                $('meters').setAttribute('aria-pressed', unit === 'm');
+                const offset = initialOffset(meters(distance.value), Number(bearing.value || 315));
+                plot(offset, meters(radius.value || 1));
+            }
+
+            function changeUnit(next) {
+                if (unit === next) return;
+                for (const input of [distance, radius]) {
+                    const value = meters(input.value);
+                    input.value = Number((next === 'ft' ? value / foot : value).toFixed(2));
+                }
+                unit = next;
+                preview();
+            }
+
+            $('feet').onclick = () => changeUnit('ft');
+            $('meters').onclick = () => changeUnit('m');
+            $('setup').oninput = preview;
+            document.querySelectorAll('[data-step]').forEach((button) => {
+                button.onclick = () => {
+                    const input = button.parentElement.querySelector('input');
+                    const value = Number(input.value) + Number(button.dataset.step);
+                    input.value = Math.max(
+                        Number(input.min),
+                        Math.min(Number(input.max), Number(value.toFixed(2)))
+                    );
+                    preview();
+                };
+            });
+
+            const instructions = $('hint').textContent;
+            let compassTimeout;
+            function stopCompass(message = instructions) {
+                clearTimeout(compassTimeout);
+                window.removeEventListener('deviceorientation', readCompass);
+                window.removeEventListener('deviceorientationabsolute', readCompass);
+                $('compass').disabled = false;
+                $('hint').textContent = message;
+            }
+
+            function readCompass(event) {
+                let heading = event.webkitCompassHeading;
+                if (!Number.isFinite(heading)) {
+                    if (!event.absolute || !Number.isFinite(event.alpha)) return;
+                    heading = 360 - event.alpha;
+                }
+                if (event.webkitCompassAccuracy < 0) return;
+                bearing.value = Math.round(heading) % 360;
+                stopCompass(
+                    'Check the bearing before arming. Magnetic north and nearby metal can shift the reading.'
+                );
+                preview();
+            }
+
+            bearing.oninput = () => stopCompass();
+            $('compass').onclick = async () => {
+                const unavailable =
+                    'Compass unavailable. Enter the bearing in degrees clockwise from true north.';
+                $('compass').disabled = true;
+                $('hint').textContent =
+                    'Hold steady and point the top of your phone at the anchor…';
+                try {
+                    if (!window.DeviceOrientationEvent) return stopCompass(unavailable);
+                    if (
+                        DeviceOrientationEvent.requestPermission &&
+                        (await DeviceOrientationEvent.requestPermission(true)) !== 'granted'
+                    ) {
+                        return stopCompass(unavailable);
+                    }
+                    if ($('compass').disabled) {
+                        window.addEventListener('deviceorientation', readCompass);
+                        window.addEventListener('deviceorientationabsolute', readCompass);
+                        compassTimeout = setTimeout(() => stopCompass(unavailable), 5000);
+                    }
+                } catch {
+                    stopCompass(unavailable);
+                }
+            };
+
+            // A looping source keeps the alarm independent of JavaScript timer cadence.
+            let sound;
+            let testTimer;
+            function prepareAudio() {
+                if (sound) return sound.context.resume();
+                const context = new AudioContext();
+                const gain = context.createGain();
+                gain.gain.value = 0;
+                gain.connect(context.destination);
+                const source = context.createBufferSource();
+                const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+                const samples = buffer.getChannelData(0);
+                for (let i = 0; i < samples.length; i++) {
+                    const t = i / context.sampleRate;
+                    const pulse = t % 0.5;
+                    const volume = Math.max(0, Math.min(1, pulse * 100, (0.43 - pulse) * 100));
+                    const hz = t % 1 < 0.5 ? 880 : 1320;
+                    samples[i] = volume * Math.sin(2 * Math.PI * hz * t);
+                }
+                source.buffer = buffer;
+                source.loop = true;
+                source.connect(gain);
+                source.start();
+                sound = { context, gain };
+                context.onstatechange = updateHealth;
+                return context.resume();
+            }
+
+            function closeAudio() {
+                clearTimeout(testTimer);
+                $('test').querySelector('span').textContent = 'Test alarm';
+                if (!sound) return;
+                sound.gain.gain.value = 0;
+                sound.context.close();
+                sound = null;
+            }
+
+            $('test').onclick = async () => {
+                if (sound) return closeAudio();
+                notify();
+                try {
+                    const pending = prepareAudio();
+                    const test = sound;
+                    $('test').querySelector('span').textContent = 'Stop test';
+                    await pending;
+                    if (sound !== test || session) return;
+                    sound.gain.gain.value = 1;
+                    testTimer = setTimeout(closeAudio, 2000);
+                } catch {
+                    closeAudio();
+                    notify('Sound unavailable. Check audio permissions and try again.');
+                }
+            };
+
+            function alarm(message) {
+                if (session.alert) return;
+                session.alert = message;
+                $('alert').hidden = false;
+                $('alert').textContent = message;
+                $('heading').textContent = 'Alarm triggered';
+                $('status').textContent = 'Alarm';
+                $('status').className = 'danger';
+                $('stop').className = 'ringing';
+                sound.gain.gain.value = 1;
+                sound.context.resume().catch(updateHealth);
+            }
+
+            function updateHealth() {
+                if (!session || !sound) return;
+                const running = sound.context.state === 'running';
+                $('restore').hidden = running;
+                $('audio').textContent = running ? 'Enabled' : 'Interrupted';
+                $('audio').classList.toggle('danger', !running);
+                $('wake').textContent = session.lock ? 'Held awake' : 'May lock';
+                $('wake').classList.toggle('warning', !session.lock);
+                if (!session.point) return;
+                const age = Date.now() - session.point.time;
+                $('age').textContent = Math.max(0, Math.floor(age / 1000)) + ' s ago';
+                if (age >= staleMs)
+                    alarm('GPS lost for 30 seconds. Check your position immediately.');
+            }
+
+            $('restore').onclick = () => sound.context.resume().then(updateHealth, updateHealth);
+            async function keepAwake(active) {
+                if (!navigator.wakeLock || active.lock || document.hidden) return;
+                try {
+                    const lock = await navigator.wakeLock.request('screen');
+                    if (active !== session || active.lock) return lock.release();
+                    active.lock = lock;
+                    lock.addEventListener('release', () => {
+                        active.lock = null;
+                        updateHealth();
+                    });
+                } catch {
+                    active.lock = null;
+                }
+                updateHealth();
+            }
+
+            function savePoint(point) {
+                const previous = track.points.at(-1);
+                if (
+                    previous &&
+                    point.time === previous.time &&
+                    point.east === previous.east &&
+                    point.north === previous.north
+                )
+                    return;
+                track.points.push(point);
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(track));
+                } catch {
+                    notify('Storage unavailable. Replay will only work until you leave this page.');
+                }
+            }
+
+            function onFix(active, { coords, timestamp }) {
+                if (
+                    active !== session ||
+                    Date.now() - timestamp >= staleMs ||
+                    timestamp < active.point?.time
+                )
+                    return;
+                updateHealth();
+                const { accuracy } = coords;
+                $('accuracy').textContent = '±' + format(accuracy);
+                if (!active.origin) {
+                    if (accuracy >= active.limit - active.length) {
+                        active.failure =
+                            'GPS uncertainty exceeds the starting margin. Wait for better accuracy or check your settings.';
+                        notify(active.failure);
+                        return;
+                    }
+                    active.origin = coords;
+                    track = { unit, limit: active.limit, points: [], max: 0 };
+                    $('status').textContent = 'Armed';
+                    $('status').className = 'live';
+                    $('heading').textContent = 'Monitoring';
+                    $('stop').textContent = 'Stop alarm';
+                    $('recording').textContent =
+                        'Saving the latest track on this device every 10 seconds. GPS loss for 30 seconds also triggers the alarm.';
+                    notify();
+                }
+                const point = {
+                    ...offsetFromAnchor(active.origin, active.initial, coords),
+                    time: timestamp,
+                };
+                const range = Math.hypot(point.east, point.north);
+                const outside = range > active.limit;
+                active.point = point;
+                if (outside) alarm('Boat outside the alarm radius. Check for anchor drag.');
+                const peak = range > track.max;
+                track.max = Math.max(track.max, range);
+                if (
+                    active.outside !== outside ||
+                    timestamp - track.points.at(-1).time >= sampleMs ||
+                    (outside && peak)
+                ) {
+                    savePoint(point);
+                }
+                active.outside = outside;
+                $('accuracy').classList.toggle(
+                    'warning',
+                    accuracy >= Math.abs(active.limit - range)
+                );
+                plot(point, active.limit, track.points);
+                updateHealth();
+            }
+
+            const options = { enableHighAccuracy: true, maximumAge: 0, timeout: 12_000 };
+            function locationError(active, error) {
+                if (session !== active) return;
+                if (error.code !== 1) {
+                    active.failure = 'No reliable GPS fix. Move into the open and try again.';
+                    return;
+                }
+                if (active.point)
+                    return alarm('Location permission lost. Check your position immediately.');
+                stopWatch();
+                notify('Allow precise location access in your browser, then arm again.');
+            }
+
+            function requestFix(active) {
+                // watchPosition may stay quiet when stationary. Poll for a fresh fix as well.
+                navigator.geolocation.getCurrentPosition(active.onFix, active.onError, options);
+            }
+
+            $('setup').onsubmit = async (event) => {
+                event.preventDefault();
+                if (!navigator.geolocation)
+                    return notify('GPS unavailable. Use a secure browser with location access.');
+                stopCompass();
+                closeAudio();
+                const length = meters(distance.value);
+                const active = {
+                    length,
+                    limit: meters(radius.value),
+                    initial: initialOffset(length, Number(bearing.value)),
+                    onFix: (fix) => onFix(active, fix),
+                    onError: (error) => locationError(active, error),
+                };
+                session = active;
+                showPanel('monitor');
+                $('alert').hidden = true;
+                $('heading').textContent = 'Finding GPS…';
+                $('heading').focus();
+                $('status').textContent = 'Not armed';
+                $('stop').textContent = 'Cancel';
+                $('stop').className = '';
+                $('recording').textContent = 'Stay at the bow until the alarm is armed.';
+                $('age').textContent = $('accuracy').textContent = '—';
+                active.timeout = setTimeout(() => {
+                    if (session !== active || active.point) return;
+                    stopWatch();
+                    notify(
+                        active.failure ||
+                            'Could not start GPS and audio. Check permissions and try again.'
+                    );
+                }, staleMs);
+                try {
+                    await prepareAudio();
+                    if (session !== active) return;
+                    if (sound.context.state !== 'running') throw new Error('Audio interrupted');
+                    keepAwake(active);
+                    updateHealth();
+                    active.watch = navigator.geolocation.watchPosition(
+                        active.onFix,
+                        active.onError,
+                        options
+                    );
+                    active.timer = setInterval(updateHealth, 1000);
+                    active.poll = setInterval(() => requestFix(active), sampleMs);
+                } catch {
+                    if (session !== active) return;
+                    stopWatch();
+                    notify('Unable to start sound or GPS. Check permissions and test the alarm.');
+                }
+            };
+
+            function stopWatch() {
+                const active = session;
+                session = null;
+                closeAudio();
+                clearTimeout(active.timeout);
+                clearInterval(active.timer);
+                clearInterval(active.poll);
+                active.lock?.release();
+                if (active.watch !== undefined) navigator.geolocation.clearWatch(active.watch);
+                if (!active.point) return showSetup();
+                savePoint(active.point);
+                showReplay();
+            }
+
+            $('stop').onclick = stopWatch;
+            document.addEventListener('visibilitychange', () => {
+                if (!session || document.hidden) return;
+                updateHealth();
+                keepAwake(session);
+                sound.context.resume().catch(updateHealth);
+                requestFix(session);
+            });
+            window.addEventListener('pagehide', () => {
+                if (session) stopWatch();
+                closeAudio();
+                stopCompass();
+                pause();
+            });
+
+            function showSetup() {
+                pause();
+                showPanel('setup');
+                $('status').textContent = 'Preview';
+                unit = $('feet').getAttribute('aria-pressed') === 'true' ? 'ft' : 'm';
+                preview();
+                distance.focus({ preventScroll: true });
+            }
+
+            const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
+            function renderFrame() {
+                const index = Number(seek.value);
+                const point = track.points[index];
+                $('time').textContent =
+                    clock.format(point.time) +
+                    ' · Fix ' +
+                    (index + 1) +
+                    ' of ' +
+                    track.points.length;
+                plot(point, track.limit, track.points, index + 1);
+            }
+
+            function showReplay() {
+                showPanel('replay');
+                $('replay').querySelector('h2').focus();
+                $('status').textContent = 'Replay';
+                unit = track.unit;
+                const { points, max } = track;
+                seek.max = points.length - 1;
+                seek.value = seek.max;
+                $('play').disabled = points.length < 2;
+                $('start').textContent = clock.format(points[0].time);
+                $('end').textContent = clock.format(points.at(-1).time);
+                const date = new Date(points[0].time).toLocaleDateString();
+                $('summary').textContent =
+                    date +
+                    ' · Farthest from anchor ' +
+                    format(max) +
+                    (points.length === 1
+                        ? '. Only one fix recorded.'
+                        : '. Arming again replaces this track.');
+                renderFrame();
+            }
+
+            function pause() {
+                clearInterval(playback);
+                playback = null;
+                $('play').textContent = 'Play track';
+            }
+
+            $('play').onclick = () => {
+                if (playback) return pause();
+                if (seek.value === seek.max) seek.value = 0;
+                renderFrame();
+                $('play').textContent = 'Pause';
+                playback = setInterval(
+                    () => {
+                        seek.value = Math.min(
+                            Number(seek.max),
+                            Number(seek.value) + Math.ceil(track.points.length / 300)
+                        );
+                        renderFrame();
+                        if (seek.value === seek.max) pause();
+                    },
+                    Math.min(650, Math.max(80, 24000 / track.points.length))
+                );
+            };
+            seek.oninput = () => {
+                pause();
+                renderFrame();
+            };
+            $('last').onclick = showReplay;
+            $('new').onclick = showSetup;
+            $('forget').onclick = () => {
+                if (!confirm('Delete the saved track from this device?')) return;
+                try {
+                    localStorage.removeItem(storageKey);
+                } catch {
+                    notify('Could not delete the saved track.');
+                    return;
+                }
+                track = null;
+                showSetup();
+            };
+
+            try {
+                const saved = JSON.parse(localStorage.getItem(storageKey));
+                if (saved?.points?.length) track = saved;
+            } catch {
+                notify('Local storage unavailable. Tracks may not survive a reload.');
+            }
+            $('last').hidden = !track;
+            decoratePlot();
+            preview();
+        </script>
+    </body>
+</html>
