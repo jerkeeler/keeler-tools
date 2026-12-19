@@ -115,21 +115,8 @@ const currentUrl = new URL(Astro.url.pathname, siteUrl).toString();
             </footer>}
         </div>
 
+        <!-- Service Worker Registration -->
         <script>
-            async function requestPersistentStorage() {
-                const standalone =
-                    matchMedia('(display-mode: standalone)').matches ||
-                    ('standalone' in navigator && navigator.standalone);
-                if (!standalone || !navigator.storage?.persist) return;
-
-                if (await navigator.storage.persisted?.()) return;
-                await navigator.storage.persist();
-            }
-
-            requestPersistentStorage().catch((error) => {
-                console.warn('Could not request persistent storage', error);
-            });
-
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
                     // Skip service worker registration on localhost for easier development
