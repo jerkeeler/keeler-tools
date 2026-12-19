@@ -9,9 +9,9 @@ export const learnings: Learning[] = [
     {
         id: 'giving-agents-design-freedom',
         date: '2026-12-18',
-        title: 'I’m Giving Agents More Design Freedom',
+        title: 'I Trust the Models Now',
         description:
-            'In February, I wrote about how much time I spent helping Claude Code center a div. This time, I asked for a sleek, futuristic homepage and told the agent to “go crazy.” It came back with a pixel-art sunset and a set of matching icons. The models are better. Much better. I didn’t expect them to improve this quickly. At this point, I think they make better design decisions than I do 99% of the time. That’s why I’m dropping the shared layout for new tools and redesigns. I’ll describe the problem and let the agent decide what the tool should look like and how it should work.',
+            'The models have gotten significantly better since I started this project almost a year ago. Back then, I spent a lot of time directing them, reining them in, and critiquing their work. In February, I wrote about how much back-and-forth it took to center a div. This time, I told the agent to “go crazy” with the redesign. It built both pages, tested them in two browsers, caught a layout issue on a small screen, and fixed it on its own. I don’t have to walk it through any of that anymore. I trust the models to take an idea, build something I actually want, and verify that it works the way I expect.',
     },
     {
         id: 'ai-harness-matters',
