@@ -12,7 +12,8 @@ requestPersistentStorage().catch((error) => {
 
 if (location.origin === 'https://tools.keeler.dev' && navigator.onLine) {
     const tracker = document.createElement('script');
-    tracker.src = 'https://plausible.io/js/pa-okMc6bM5PAU143FpapTLS.js';
-    tracker.onload = () => window.plausible?.init?.();
+    tracker.src = 'https://stats.keeler.dev/js/tools.js';
+    tracker.onload = () =>
+        window.plausible?.init?.({ endpoint: 'https://stats.keeler.dev/api/event' });
     document.head.append(tracker);
 }

@@ -3,7 +3,9 @@ import { fileURLToPath } from 'node:url';
 
 test.use({ serviceWorkers: 'block' });
 
-test('only production pages initialize Plausible, once per visit', async ({ page }) => {
+test('only production pages initialize Plausible through the proxy, once per visit', async ({
+    page,
+}) => {
     const requests: string[] = [];
     await page.route('**/*', (route) => {
         const url = new URL(route.request().url());
@@ -11,12 +13,16 @@ test('only production pages initialize Plausible, once per visit', async ({ page
             const file = new URL(`../dist${url.pathname}index.html`, import.meta.url);
             return route.fulfill({ path: fileURLToPath(file) });
         }
-        if (url.hostname !== 'plausible.io') return route.abort();
+        if (!['stats.keeler.dev', 'plausible.io'].includes(url.hostname)) return route.abort();
 
-        requests.push(url.pathname);
+        requests.push(url.href);
         return route.fulfill({
             contentType: 'application/javascript',
-            body: 'window.plausible = { init() { performance.mark("plausible.init"); } };',
+            body: `window.plausible = {
+                init(options) {
+                    performance.mark('plausible.init', { detail: options?.endpoint });
+                }
+            };`,
         });
     });
 
@@ -24,10 +30,13 @@ test('only production pages initialize Plausible, once per visit', async ({ page
         await page.goto(path);
         expect(requests).toHaveLength(0);
         await page.goto('https://tools.keeler.dev' + path);
-        expect(
-            await page.evaluate(() => performance.getEntriesByName('plausible.init').length)
-        ).toBe(1);
-        expect(requests).toEqual(['/js/pa-okMc6bM5PAU143FpapTLS.js']);
+        expect(requests).toEqual(['https://stats.keeler.dev/js/tools.js']);
+        const endpoints = await page.evaluate(() =>
+            performance
+                .getEntriesByName('plausible.init')
+                .map((mark) => (mark as PerformanceMark).detail)
+        );
+        expect(endpoints).toEqual(['https://stats.keeler.dev/api/event']);
         requests.length = 0;
     }
 });
