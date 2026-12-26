@@ -1399,7 +1399,13 @@
                 jump(target, !!frame);
             };
             for (const button of document.querySelectorAll('[data-bar]')) {
-                button.onclick = () => jump(barStart(Number(button.dataset.bar)), true);
+                button.onclick = () => {
+                    jump(barStart(Number(button.dataset.bar)), true);
+                    if ($('.panel').getBoundingClientRect().top < 0) {
+                        play.focus({ preventScroll: true });
+                        $('.panel').scrollIntoView({ block: 'nearest' });
+                    }
+                };
             }
             for (const tab of document.querySelectorAll('.tabs button')) {
                 tab.onclick = () => {
