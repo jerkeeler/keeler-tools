@@ -1,0 +1,1533 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="theme-color" content="#0c1420" />
+        <title>The Rewaking · Choral score guide</title>
+        <style>
+            :root {
+                color-scheme: dark;
+                --ink: #0c1420;
+                --paper: #faf3e6;
+                --muted: #afbbca;
+                --sun: #ffc68e;
+                --rule: #ffffff20;
+                --serif: Georgia, 'Times New Roman', serif;
+                font:
+                    16px/1.55 -apple-system,
+                    BlinkMacSystemFont,
+                    'Segoe UI',
+                    sans-serif;
+                background: var(--ink);
+                color: var(--paper);
+            }
+            * {
+                box-sizing: border-box;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            body,
+            h1,
+            h2,
+            h3,
+            p,
+            dl,
+            dd {
+                margin: 0;
+            }
+            body {
+                padding-bottom: 60px;
+            }
+            button,
+            a,
+            select,
+            input {
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+                touch-action: manipulation;
+            }
+            button,
+            select {
+                padding: 0;
+                background: none;
+                border: 0;
+            }
+            button,
+            header a,
+            .flex {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+            }
+            button {
+                justify-content: center;
+            }
+            button:hover,
+            a:hover,
+            summary:hover {
+                color: var(--sun);
+            }
+            :focus-visible {
+                outline: 3px solid #24d1f8;
+                outline-offset: 3px;
+            }
+            svg {
+                width: 20px;
+                height: 20px;
+                stroke: currentColor;
+                stroke-width: 1.7;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                fill: none;
+                flex: none;
+            }
+            .wrap {
+                width: min(1100px, 90%);
+                margin: auto;
+            }
+            header {
+                position: relative;
+                isolation: isolate;
+            }
+            #dawn {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                z-index: -1;
+            }
+            header .wrap {
+                padding: 22px 0 38px;
+            }
+            header a {
+                font-size: 14px;
+                text-decoration: none;
+                width: max-content;
+                color: #e0e4eb;
+                min-height: 36px;
+            }
+            header a svg {
+                width: 17px;
+            }
+            .eyebrow,
+            dt {
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 0.15em;
+                font-weight: 600;
+                color: var(--muted);
+            }
+            .eyebrow {
+                color: var(--sun);
+                margin: 32px 0 7px;
+                letter-spacing: 0.2em;
+            }
+            .eyebrow:before {
+                content: '';
+                width: 28px;
+                height: 1px;
+                background: currentColor;
+            }
+            h1,
+            h2,
+            h3,
+            dd {
+                font-family: var(--serif);
+                font-weight: 400;
+            }
+            h1 {
+                font-size: clamp(56px, 6.7vw, 92px);
+                line-height: 1.06;
+                letter-spacing: -0.045em;
+            }
+            .credit {
+                margin-top: 12px;
+                color: #e2e5eb;
+                font-size: 17px;
+                line-height: 1.5;
+            }
+            .credit span {
+                color: #c3ccda;
+                font-size: 15px;
+                display: inline-block;
+            }
+            .credit span:before {
+                content: '·';
+                margin: 0 12px;
+                color: var(--sun);
+            }
+            dl {
+                display: flex;
+                margin-top: 34px;
+            }
+            dl div {
+                padding: 0 clamp(19px, 2.5vw, 38px);
+                border-left: 1px solid var(--rule);
+            }
+            dl div:first-child {
+                border: 0;
+                padding-left: 0;
+            }
+            dd {
+                font-size: 24px;
+                line-height: 1.25;
+                margin-top: 4px;
+                letter-spacing: -0.015em;
+            }
+            .panel {
+                background: #131f2e;
+                border: 1px solid #ffffff29;
+                border-radius: 16px;
+                box-shadow: 0 12px 48px #0002;
+                overflow: hidden;
+            }
+            .transport {
+                padding: 18px 24px;
+                gap: 16px;
+                flex-wrap: wrap;
+            }
+            .transport button {
+                height: 42px;
+                min-width: 34px;
+            }
+            #play {
+                background: var(--sun);
+                color: var(--ink);
+                width: 52px;
+                height: 52px;
+                border-radius: 50%;
+                transition: transform 0.18s;
+            }
+            #play:hover {
+                transform: scale(1.05);
+                background: #ffdbb4;
+            }
+            #play svg {
+                width: 24px;
+                height: 24px;
+                fill: currentColor;
+                stroke-width: 1;
+            }
+            #play[aria-label='Play'] .pause,
+            #play[aria-label='Pause'] .play {
+                display: none;
+            }
+            .time,
+            #measure,
+            .stamp,
+            .ruler {
+                font-variant-numeric: tabular-nums;
+            }
+            .time {
+                font-size: 17px;
+                font-weight: 500;
+            }
+            .time span,
+            #measure,
+            .sound,
+            .ruler {
+                color: var(--muted);
+            }
+            .time span {
+                font-weight: 400;
+            }
+            #measure {
+                border-left: 1px solid var(--rule);
+                padding-left: 20px;
+                font-size: 14px;
+            }
+            .sound {
+                margin-left: auto;
+                font-size: 14px;
+            }
+            .sound svg {
+                color: var(--sun);
+            }
+            .rate {
+                position: relative;
+            }
+            .rate svg {
+                pointer-events: none;
+                position: absolute;
+                right: 9px;
+                top: 9px;
+                width: 15px;
+            }
+            select {
+                appearance: none;
+                border: 1px solid #ffffff36;
+                border-radius: 8px;
+                padding: 6px 27px 6px 12px;
+                background: #1d2b3c;
+                color: var(--paper);
+                font-size: 14px;
+            }
+            .mix {
+                display: grid;
+                grid-template-columns: 154px 1fr;
+                background: #0f1926;
+                border-block: 1px solid var(--rule);
+                padding-right: 30px;
+            }
+            .controls,
+            .graph {
+                display: grid;
+                grid-template-rows: repeat(4, 55px) 31px;
+            }
+            .track,
+            .lane {
+                border-bottom: 1px solid #ffffff13;
+                position: relative;
+            }
+            .track {
+                padding: 0 17px 0 20px;
+                gap: 6px;
+            }
+            .track button {
+                min-height: 36px;
+            }
+            .track button:first-child {
+                color: var(--color);
+                font-size: 15px;
+                font-weight: 500;
+                justify-content: flex-start;
+                flex: 1;
+            }
+            .track button[aria-pressed='false']:first-child {
+                opacity: 0.6;
+                text-decoration: line-through;
+            }
+            .solo {
+                width: 28px;
+                border-radius: 6px;
+                font-size: 12px;
+                color: #bac6d5;
+            }
+            .track .solo[aria-pressed='true'] {
+                color: var(--ink);
+                background: var(--color);
+            }
+            .track button:hover,
+            .solo:hover {
+                background: #ffffff14;
+            }
+            .controls small {
+                font-size: 11px;
+                color: var(--muted);
+                align-self: center;
+                padding-left: 23px;
+                letter-spacing: 0.04em;
+            }
+            .graph {
+                position: relative;
+            }
+            .lane {
+                transition: opacity 0.2s;
+            }
+            .note {
+                position: absolute;
+                height: 4px;
+                min-width: 2px;
+                background: var(--color);
+                border-radius: 1.5px;
+                transform: translateY(-50%);
+            }
+            .note.live {
+                background: white;
+                box-shadow: 0 0 8px var(--color);
+            }
+            .ruler {
+                font-size: 11px;
+            }
+            .ruler span {
+                position: absolute;
+                top: 0;
+                bottom: 25px;
+                border-left: 1px solid #ffffff13;
+            }
+            .ruler b {
+                font-weight: 400;
+                position: absolute;
+                top: calc(100% + 1px);
+                transform: translateX(-50%);
+            }
+            #cursor {
+                position: absolute;
+                top: 0;
+                bottom: 30px;
+                background: var(--sun);
+                width: 2px;
+                box-shadow: 0 0 8px #ffc68e66;
+            }
+            #cursor:before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -5px;
+                border: 6px solid transparent;
+                border-top: 9px solid var(--sun);
+            }
+            #seek {
+                appearance: none;
+                opacity: 0;
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                cursor: crosshair;
+                touch-action: pan-y;
+            }
+            #seek::-webkit-slider-thumb {
+                appearance: none;
+                width: 1px;
+                height: 1px;
+            }
+            #seek::-moz-range-thumb {
+                width: 1px;
+                height: 1px;
+                border: 0;
+            }
+            .graph:focus-within {
+                outline: 2px solid #24d1f8;
+            }
+            .caption {
+                padding: 13px 24px;
+                font-size: 14px;
+                color: var(--muted);
+                justify-content: space-between;
+            }
+            .caption strong {
+                font-weight: 500;
+                color: var(--paper);
+            }
+            .caption span {
+                color: var(--sun);
+                margin-right: 7px;
+            }
+            .tabs {
+                border-bottom: 1px solid var(--rule);
+                margin: 28px 0 12px;
+                gap: clamp(24px, 4vw, 60px);
+            }
+            .tabs button {
+                color: var(--muted);
+                padding: 12px 0 15px;
+                border-bottom: 2px solid transparent;
+                font-weight: 500;
+            }
+            .tabs button:hover,
+            .tabs [aria-pressed='true'] {
+                color: var(--sun);
+                border-color: currentColor;
+            }
+            .chapter {
+                display: grid;
+                grid-template-columns: 91px minmax(185px, 0.48fr) 1fr;
+                gap: 18px;
+                padding: 22px 0;
+                border-bottom: 1px solid var(--rule);
+                align-items: start;
+            }
+            .stamp,
+            .jump {
+                font-size: 14px;
+                white-space: nowrap;
+                min-height: 38px;
+                padding: 0 12px;
+                border-radius: 24px;
+                color: var(--sun);
+                border: 1px solid #ffc68e61;
+            }
+            .stamp svg {
+                width: 14px;
+                fill: currentColor;
+                stroke-width: 1;
+            }
+            .current .stamp,
+            .stamp:hover,
+            .jump:hover {
+                background: var(--sun);
+                color: var(--ink);
+            }
+            h2,
+            h3 {
+                font-size: 26px;
+                line-height: 1.25;
+                letter-spacing: -0.02em;
+            }
+            .chapter small,
+            footer {
+                color: var(--muted);
+                font-size: 13px;
+            }
+            section p,
+            details p {
+                color: #c7d1de;
+                max-width: 74ch;
+            }
+            section strong {
+                font-weight: 600;
+                color: var(--paper);
+            }
+            .article {
+                padding-top: 16px;
+            }
+            .article p {
+                margin: 10px 0 18px;
+            }
+            .article .flex {
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-bottom: 26px;
+            }
+            summary {
+                cursor: pointer;
+                padding: 20px 0;
+                color: var(--sun);
+            }
+            details {
+                margin: 20px 0 16px;
+            }
+            footer {
+                border-top: 1px solid var(--rule);
+                padding-top: 18px;
+            }
+            @media (max-width: 840px) {
+                .wrap {
+                    width: 92%;
+                }
+                header .wrap {
+                    padding-bottom: 28px;
+                }
+                .credit span {
+                    display: block;
+                }
+                .credit span:before {
+                    display: none;
+                }
+                .chapter {
+                    grid-template-columns: 86px 1fr;
+                    gap: 6px 16px;
+                }
+                .chapter p {
+                    grid-column: 2;
+                }
+                .tabs {
+                    justify-content: space-between;
+                    gap: 0;
+                }
+            }
+            @media (max-width: 650px) {
+                .wrap {
+                    width: 91%;
+                }
+                header .wrap {
+                    padding: 12px 0 23px;
+                }
+                .eyebrow {
+                    margin-top: 80px;
+                    font-size: 10px;
+                }
+                h1 {
+                    font-size: clamp(37px, 12vw, 62px);
+                }
+                .credit {
+                    margin-top: 6px;
+                    font-size: 15px;
+                }
+                .credit span {
+                    font-size: 13px;
+                }
+                dl {
+                    display: grid;
+                    grid-template-columns: 1fr 1.1fr;
+                    row-gap: 15px;
+                    margin-top: 21px;
+                }
+                dl div {
+                    padding: 0 0 0 16px;
+                }
+                dl div:nth-child(odd) {
+                    padding: 0;
+                    border: 0;
+                }
+                dt {
+                    font-size: 10px;
+                }
+                dd {
+                    font-size: 20px;
+                    margin-top: 2px;
+                }
+                .transport {
+                    padding: 13px 12px;
+                    gap: 7px;
+                    justify-content: space-between;
+                }
+                #play {
+                    width: 42px;
+                    height: 42px;
+                }
+                #restart {
+                    min-width: 26px;
+                }
+                .time {
+                    font-size: 14px;
+                }
+                .rate select {
+                    padding-left: 8px;
+                    padding-right: 20px;
+                }
+                .rate svg {
+                    right: 5px;
+                }
+                #measure {
+                    border: 0;
+                    font-size: 12px;
+                    padding-left: 0;
+                }
+                .sound,
+                .long {
+                    display: none;
+                }
+                .mix {
+                    grid-template-columns: 90px 1fr;
+                    padding-right: 17px;
+                }
+                .controls,
+                .graph {
+                    grid-template-rows: repeat(4, 46px) 29px;
+                }
+                .track {
+                    padding: 0 5px 0 9px;
+                    gap: 1px;
+                }
+                .track button:first-child {
+                    font-size: 13px;
+                    gap: 5px;
+                }
+                .track svg {
+                    width: 16px;
+                }
+                .controls small {
+                    padding-left: 11px;
+                    font-size: 10px;
+                }
+                .note {
+                    height: 3px;
+                    min-width: 1px;
+                }
+                .ruler span:nth-child(even) {
+                    display: none;
+                }
+                .caption {
+                    font-size: 13px;
+                    padding: 11px 13px;
+                    gap: 3px;
+                    display: block;
+                }
+                .caption:after {
+                    content: 'Synth choir · Tap a voice to mute or S to solo.';
+                    display: block;
+                    color: var(--muted);
+                    font-size: 12px;
+                    margin-top: 3px;
+                }
+                .tabs {
+                    margin-top: 18px;
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    font-size: 14px;
+                }
+                .tabs button {
+                    padding: 10px 0;
+                }
+                .chapter {
+                    gap: 10px;
+                    grid-template-columns: 80px 1fr;
+                    padding: 18px 0;
+                }
+                h2,
+                h3 {
+                    font-size: 23px;
+                }
+                .chapter p {
+                    grid-column: 1/-1;
+                }
+                section p,
+                details p {
+                    font-size: 15px;
+                }
+            }
+            @media (max-width: 370px) {
+                #measure {
+                    display: none;
+                }
+                .tabs {
+                    font-size: 13px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <svg style="display: none" aria-hidden="true">
+            <symbol id="triangle" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z" /></symbol>
+            <symbol id="speaker" viewBox="0 0 24 24">
+                <path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 5q6 7 0 14" />
+            </symbol>
+            <symbol id="silent" viewBox="0 0 24 24">
+                <path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5" />
+            </symbol>
+        </svg>
+        <header>
+            <canvas id="dawn" aria-hidden="true"></canvas>
+            <div class="wrap">
+                <a href="/"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 12H3m8-8-8 8 8 8" /></svg
+                    >Back to tools</a
+                >
+                <p class="eyebrow flex">Choral score guide</p>
+                <h1>The Rewaking</h1>
+                <p class="credit">
+                    Augusta Read Thomas<span>Text by William Carlos Williams</span>
+                </p>
+                <dl>
+                    <div>
+                        <dt>Voicing</dt>
+                        <dd>TTBB <small>·</small> 4 parts</dd>
+                    </div>
+                    <div>
+                        <dt>Divisi</dt>
+                        <dd>Up to 8 + soli</dd>
+                    </div>
+                    <div>
+                        <dt>Est. duration</dt>
+                        <dd>3:05–3:25</dd>
+                    </div>
+                    <div>
+                        <dt>Difficulty</dt>
+                        <dd>Advanced</dd>
+                    </div>
+                </dl>
+            </div>
+        </header>
+        <main class="wrap">
+            <div class="panel" role="group" aria-label="Synthetic choir player">
+                <div class="transport flex">
+                    <button id="play" aria-label="Play">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use class="play" href="#triangle" />
+                            <path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z" />
+                        </svg>
+                    </button>
+                    <button id="restart" aria-label="Return to start" title="Return to start">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .7 6" />
+                        </svg>
+                    </button>
+                    <div class="time">
+                        <output id="elapsed" aria-live="off">0:00</output>
+                        <span>/ <span id="total"></span></span>
+                    </div>
+                    <div id="measure">
+                        M<span class="long">easure</span> <span id="bar">1</span> / 42
+                    </div>
+                    <span class="sound flex"
+                        ><svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2 10v4m5-8v12m5-16v20m5-16v12m5-8v4" /></svg
+                        >Synth choir</span
+                    >
+                    <label class="rate"
+                        ><select aria-label="Playback speed">
+                            <option value="0.5">0.5×</option>
+                            <option value="0.75">0.75×</option>
+                            <option value="1" selected>1×</option>
+                            <option value="1.25">1.25×</option>
+                            <option value="1.5">1.5×</option></select
+                        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg
+                    ></label>
+                </div>
+                <div class="mix">
+                    <div class="controls"><small>Measures</small></div>
+                    <div class="graph">
+                        <div class="ruler" aria-hidden="true"></div>
+                        <div id="cursor"></div>
+                        <input
+                            type="range"
+                            min="0"
+                            step="any"
+                            value="0"
+                            id="seek"
+                            aria-label="Seek through the score"
+                        />
+                    </div>
+                </div>
+                <div class="caption flex">
+                    <strong><span id="number"></span> <bdi id="title"></bdi></strong>
+                    <div class="long">Select a voice to mute it or S to solo it.</div>
+                </div>
+                <p role="alert" hidden>
+                    Couldn’t start the audio. Check browser audio permissions and press play again.
+                </p>
+            </div>
+            <nav class="tabs flex" aria-label="Explore the score">
+                <button aria-controls="guide" aria-pressed="true">Listening guide</button>
+                <button aria-controls="voices" aria-pressed="false">Voices &amp; divisi</button>
+                <button aria-controls="rehearsal" aria-pressed="false">Rehearsal notes</button>
+                <button aria-controls="poem" aria-pressed="false">Text &amp; theme</button>
+            </nav>
+            <section id="guide" aria-label="Listening guide"></section>
+            <section class="article" id="voices" hidden>
+                <h2>Four parts, up to eleven lines</h2>
+                <p>
+                    Thomas writes for <strong>Tenor I, Tenor II, Bass I and Bass II</strong> without
+                    accompaniment. The pianist only joins for rehearsal. A <em>divisi</em> marking
+                    asks singers on one staff to split. <em>Unis.</em> brings them back together.
+                </p>
+                <p>
+                    <strong>Tenors.</strong> Tenor II splits first in measure 9. Tenor I fans out to
+                    three adjacent notes in 10. In 15–16 the tenors build the chord on “rose.” In 27
+                    some sustain a vowel while others move. Both staves divide again in 32–34, with
+                    a brief Tenor I split in 35.
+                </p>
+                <div class="flex">
+                    <button class="jump" data-bar="9">9 · Striving</button
+                    ><button class="jump" data-bar="15">15 · Rose</button
+                    ><button class="jump" data-bar="27">27 · Spring</button
+                    ><button class="jump" data-bar="32">32 · Violet</button>
+                </div>
+                <p>
+                    <strong>Basses.</strong> Bass I splits in measures 13–14. Bass II has a low E2
+                    in 25 with E3 in parentheses. The player uses the lower note. The basses share a
+                    sustained G2 through much of the next phrase.
+                </p>
+                <div class="flex">
+                    <button class="jump" data-bar="13">13 · Bass I split</button
+                    ><button class="jump" data-bar="25">25 · Low E</button>
+                </div>
+                <p>
+                    <strong>The ending.</strong> In 39 both tenor sections split in two. In 41 each
+                    divides three ways. Add the two bass lines and you have eight section lines. Two
+                    groups of three first tenors enter separately above them, then one soloist adds
+                    C♯5 in 42. That makes eleven written lines sharing seven pitches. The Tenor I
+                    control includes the soloists.
+                </p>
+                <div class="flex">
+                    <button class="jump" data-bar="39">39 · Double divisi</button
+                    ><button class="jump" data-bar="41">41 · Soli</button>
+                </div>
+            </section>
+            <section class="article" id="rehearsal" hidden>
+                <h2>Why I’d call it advanced</h2>
+                <p>
+                    <strong>Pitch.</strong> The choir has to tune tight clusters without a piano.
+                    Build the first tenors’ C4, D4 and E4 one pitch at a time in measure 10, then
+                    bring in the lower voices. Check the shift from F♯ to F natural in the second
+                    tenors just before it.
+                </p>
+                <p>
+                    <strong>Range.</strong> In sounding pitch, both tenor parts span C♯3 to A4, with
+                    a separate C♯5 solo. Bass I covers F♯2 to B3. Bass II ranges from a low E2 to a
+                    striking F♯4. Thomas permits falsetto in the final measures.
+                </p>
+                <p>
+                    <strong>Breath and rhythm.</strong> Plan staggered breaths for the bass pedal
+                    and the last four bars. Practice the triplets in 13 and the staggered entries in
+                    32 and 34 slowly. Keep the words clear as some singers change to an open vowel.
+                </p>
+                <div class="flex">
+                    <button class="jump" data-bar="10">10 · Tuning</button
+                    ><button class="jump" data-bar="34">34 · Triplets</button
+                    ><button class="jump" data-bar="40">40 · Bass II ascent</button>
+                </div>
+            </section>
+            <section class="article" id="poem" hidden>
+                <h2>Can love give us more time?</h2>
+                <p>
+                    William Carlos Williams starts with a limit. Eventually, the speaker says, we
+                    must stop striving. Even recovering the image of a rose takes effort. Thomas
+                    lets the choir pause twice over that flower.
+                </p>
+                <p>
+                    The answer comes from someone else. <strong>“But not yet”</strong> interrupts
+                    the thought. The basses linger on the word “time” for eight beats while the
+                    tenors sound like a clock. You can hear time passing and standing still at once.
+                </p>
+                <p>
+                    Love buys a whole spring. The eye moves from a single rose to smaller flowers, a
+                    violet and a lady’s slipper, then up to the sun itself. Thomas gives that
+                    sunrise to the lowest voice. Listen as Bass II climbs through the rest of the
+                    choir.
+                </p>
+                <div class="flex">
+                    <button class="jump" data-bar="17">17 · The reply</button
+                    ><button class="jump" data-bar="22">22 · The clock</button
+                    ><button class="jump" data-bar="39">39 · Sunrise</button>
+                </div>
+            </section>
+            <details>
+                <summary>How long does it take to sing?</summary>
+                <p>
+                    At the printed quarter note of 56–60, 42 measures of 4/4 take 2:48–3:00 at a
+                    steady pulse. Thomas asks for flexible timing throughout, several holds and a
+                    free slowdown from measure 40. Allow roughly 3:05–3:25 depending on the
+                    conductor. This synthetic reading starts at 58, adds time for the holds and
+                    slows through the last three bars.
+                </p>
+            </details>
+            <footer>
+                Music © 2007 G. Schirmer, Inc. · Poem © 1953 William Carlos Williams.<br />This
+                study uses synthesized vowel sounds. Each row shows relative pitch within one vocal
+                part.
+            </footer>
+        </main>
+        <script>
+            // Sounding pitches, six ticks per quarter. Each row is one bar of T1, T2, B1, B2.
+            // + stacks pitches, ~ continues a tie, - rests, = copies the preceding staff.
+            // prettier-ignore
+            const bars = [
+    /* 01 */ ['G3:24', '=', 'G3:6 F3:6 E3:12', '='],
+    /* 02 */ ['G3:4 A3:4 B3:13 B3:3', '=', 'E3:6 D3:18', '='],
+    /* 03 */ ['~B3:9 G3:3 A3:9 B3:3', '=', '~D3:12 E3:12', '~D3:24'],
+    /* 04 */ ['~B3:24', '=', '~E3:24', '~D3:9 C#3:15'],
+    /* 05 */ ['B3:9 B3:3 E4:9 D4:3', '=', 'E3:9 E3:3 F#3:12', 'C#3:9 C#3:3 A2:12'],
+    /* 06 */ ['C4:6 A3:6 B3:12', '=', '~F#3:12 F#3:12', '~A2:12 A2:12'],
+    /* 07 */ ['G4:12 F4:12', '~B3:24', '~F#3:24', '~A2:24'],
+    /* 08 */ ['E4:24', 'B3:9 B3:3 E4:3 D4:3 C4:3 A3:3', 'F#3:9 -:15', 'A2:9 -:15'],
+    /* 09 */ ['~E4:6 D4:12 C4:6', 'F#3:12 G3:9 F3+Ab3:3', 'F#3:12 G3:9 Ab3:3', 'F#3:12 G3:9 F3:3'],
+    /* 10 */ ['~C4:15 ~C4+D4:3 ~C4+~D4+E4:6', '~F3+~Ab3:24', '~Ab3:12 E3:12', '~F3:12 E3:12'],
+    /* 11 */ ['~C4+~E4:24', '-:24', '~E3:12 A3:6 G3:6', '~E3:24'],
+    /* 12 */ ['G3:24', '=', 'G3:6 F3:6 E3:9 E3:3', '='],
+    /* 13 */ ['~G3:6 A3:6 C#3:2 G3:2 B3:2 B3:2 C4:2 D4:2', '=', '~E3:6 E3:6 C#3:2 G3:2 ~G3+B3:2 E3+G3:6', '~E3:6 D3:6 C#3:6 E3:6'],
+    /* 14 */ ['~D4:24', '=', '~E3+~G3:24', '~E3:6 A2:12 C3:3 A2:3'],
+    /* 15 */ ['-:12 F#4:12', '-:12 A3+C#4:12', 'G2:3 E3:21', 'G2:24'],
+    /* 16 */ ['-:12 F#4:6 ~F#4+A4:6', '-:12 A3+C#4:12', 'G2:6 E3:18', 'G2:24'],
+    /* 17 */ ['F#4:24', 'C#4:24', '-:6 B3:12 B3:6', '='],
+    /* 18 */ ['~F#4:24', '~C#4:24', '~B3:12 B3:12', '='],
+    /* 19 */ ['~F#4:6 F#4:18', '~C#4:6 C#4:18', '~B3:21 B3:3', '='],
+    /* 20 */ ['~F#4:12 E4:9 F#4:3', '~C#4:12 C#4:12', '~B3:6 B3:18', '='],
+    /* 21 */ ['~F#4:24', '~C#4:24', '~B3:9 B3:3 B3:3 A3:3 G3:6', '='],
+    /* 22 */ ['-:6 A4:12 G#4:6', '-:6 D4:12 B3:6', 'F3:24', '='],
+    /* 23 */ ['~G#4:6 A4:15 E4:3', '~B3:6 D4:15 A3:3', '~F3:24', '='],
+    /* 24 */ ['~E4:3 G#4:15 F#4:6', '~A3:3 B3:15 C#4:6', 'D3:6 B2:6 C#3:6 A2:3 F#2:3', '='],
+    /* 25 */ ['-:24', '=', 'G2:24', 'E2:24'],
+    /* 26 */ ['B3:9 B3:3 D4:6 E4:6', 'D3:9 D3:3 B3:6 C4:6', '~G2:24', 'G2:24'],
+    /* 27 */ ['~E4:12 ~E4+E4:3 ~E4+D4:3 ~E4+C4:3 ~E4+A3:3', '~C4:12 ~C4+E4:3 ~C4+D4:3 ~C4+C4:3 ~C4+A3:3', '~G2:24', '='],
+    /* 28 */ ['B3:3 D4:9 E4:12', 'D3:3 B3:9 C4:12', '~G2:18 G2:6', '='],
+    /* 29 */ ['B3:9 B3:3 D4:6 E4:6', 'D3:9 D3:3 B3:6 C4:6', '~G2:24', '='],
+    /* 30 */ ['~E4:12 E4:3 D4:3 C4:3 A3:3', '~C4:12 C4:3 B3:3 A3:3 F#3:3', '~G2:24', '='],
+    /* 31 */ ['B3:6 D4:6 E4:9 F4:3', 'D3:6 B3:6 C4:12', '~G2:24', '='],
+    /* 32 */ ['-:6 A4:4 ~A4+D4:14', '-:6 A4:4 D4:4 B3:4 ~B3+F#3:6', 'G2:3 F#3:21', 'G2:24'],
+    /* 33 */ ['-:6 C#4+E4:6 A4:6 ~A4+G4:6', '-:6 C#4+E4:18', 'G2:3 F#3:21', 'G2:24'],
+    /* 34 */ ['~A4+~G4:3 G4:6 ~G4+E4:3 ~G4+~E4+C#4:3 ~G4+~E4+C#4:9', '-:3 G4:6 E4:3 C#4:3 C#4:3 B3:2 ~B3+F#3:2 ~B3+~F#3+D3:2', '-:18 G2:6', '='],
+    /* 35 */ ['B3:9 A3+C#4:6 A3:9', 'D3:9 D3:6 D3:9', '~G2:24', '='],
+    /* 36 */ ['~A3:24', '~D3:24', 'G2:12 G2:6 G2:6', '='],
+    /* 37 */ ['B3:3 D4:9 E4:6 D4:6', 'D3:3 B3:9 C4:6 B3:6', 'D3:24', '~G2:24'],
+    /* 38 */ ['~D4:24', '~B3:24', '~D3:24', 'G2:12 G2:6 G2:6'],
+    /* 39 */ ['B3+D4:24', '=', 'D3:24', '~G2:6 F#3:18'],
+    /* 40 */ ['~B3+~D4:24', '=', '~D3:24', 'A3:6 C4:6 C#4:6 E4:6'],
+    /* 41 */ ['~B3+~D4+F#4:12 ~B3+~D4+~F#4+A4:6 ~B3+~D4+~F#4+~A4+G4:6', '~B3+~D4+F#4:24', '~D3:24', 'F#4:24'],
+    /* 42 */ ['~B3+~D4+~F#4+~A4+~G4:6 ~B3+~D4+~F#4+~A4+~G4+C#5:18', '~B3+~D4+~F#4:24', '~D3:24', '~F#4:24'],
+];
+            const ticksPerBar = 24;
+            const seconds = [0];
+            // Approximate the holds on the last beat of each marked note, then slow from bar 40.
+            const holds = new Map([
+                [4, 1.5],
+                [24, 1.5],
+                [42, 1.4],
+                [60, 1.6],
+                [63, 1],
+                [64, 1.6],
+                [124, 1.7],
+                [131, 1],
+                [132, 1.2],
+                [168, 3],
+            ]);
+            for (let tick = 0; tick < bars.length * ticksPerBar; tick++) {
+                const beat = 1 + Math.floor(tick / 6);
+                const stretch = 1 + Math.max(0, beat - 156) * 0.055;
+                seconds.push(seconds[tick] + ((60 / 58) * stretch + (holds.get(beat) ?? 0)) / 6);
+            }
+            const duration = seconds.at(-1);
+            const barStart = (number) => seconds[Math.round((number - 1) * ticksPerBar)];
+
+            function readPart(staff) {
+                const notes = [];
+                let tick = 0;
+                let previous = [];
+                for (const [index, row] of bars.entries()) {
+                    const part = row[staff] === '=' ? row[staff - 1] : row[staff];
+                    for (const cell of part.split(' ')) {
+                        const [chord, length] = cell.split(':');
+                        const end = tick + Number(length);
+                        previous =
+                            chord === '-'
+                                ? []
+                                : chord.split('+').map((symbol) => {
+                                      if (symbol.startsWith('~')) {
+                                          const held = previous.find(
+                                              (note) => note.pitch === symbol.slice(1)
+                                          );
+                                          held.end = seconds[end];
+                                          return held;
+                                      }
+                                      const [letter, accidental, octave] = [
+                                          symbol[0],
+                                          symbol[1],
+                                          Number(symbol.at(-1)),
+                                      ];
+                                      const midi =
+                                          12 * (octave + 1) +
+                                          [0, 2, 4, 5, 7, 9, 11]['CDEFGAB'.indexOf(letter)] +
+                                          (accidental === '#' ? 1 : accidental === 'b' ? -1 : 0);
+                                      const note = {
+                                          pitch: symbol,
+                                          midi,
+                                          start: seconds[tick],
+                                          end: seconds[end],
+                                          bar: index + 1,
+                                      };
+                                      notes.push(note);
+                                      return note;
+                                  });
+                        tick = end;
+                    }
+                    if (tick !== (index + 1) * ticksPerBar)
+                        throw Error('Incomplete measure ' + (index + 1));
+                }
+                return notes;
+            }
+            const parts = [0, 1, 2, 3].map(readPart);
+
+            let audio, room;
+            const waves = new Map();
+            let channels = [];
+            let sources = [];
+            function setupAudio() {
+                audio = new AudioContext();
+                const impulse = audio.createBuffer(
+                    2,
+                    Math.round(audio.sampleRate * 1.8),
+                    audio.sampleRate
+                );
+                for (let side = 0; side < 2; side++) {
+                    const data = impulse.getChannelData(side);
+                    for (let i = 0; i < data.length; i++)
+                        data[i] = (2 * Math.random() - 1) * (1 - i / data.length) ** 3;
+                }
+                room = audio.createConvolver();
+                room.buffer = impulse;
+                const wet = audio.createGain();
+                wet.gain.value = 0.25;
+                room.connect(wet).connect(audio.destination);
+            }
+
+            // Shape the harmonics around vowel resonances. Use a rounder tone for the hum.
+            function vowel(midi, hum) {
+                const key = midi + (hum ? 'oo' : 'ah');
+                if (waves.has(key)) return waves.get(key);
+                const frequency = 440 * 2 ** ((midi - 69) / 12);
+                const harmonics = new Float32Array(32);
+                const peaks = hum ? [320, 820, 2300] : [720, 1130, 2550];
+                for (let n = 1; n < harmonics.length; n++) {
+                    const hz = n * frequency;
+                    const peak = (center, width) => Math.exp(-(((hz - center) / width) ** 2));
+                    harmonics[n] =
+                        (0.24 +
+                            peak(peaks[0], 180) +
+                            0.64 * peak(peaks[1], 230) +
+                            0.28 * peak(peaks[2], 300)) /
+                        n;
+                }
+                const wave = audio.createPeriodicWave(new Float32Array(32), harmonics);
+                waves.set(key, wave);
+                return wave;
+            }
+
+            function sing(note, staff, output, vibrato, origin) {
+                const start = origin + Math.max(0, note.start - position) / rate;
+                const length = (note.end - Math.max(position, note.start)) / rate;
+                if (length < 0.03) return;
+                const tenor = staff < 2;
+                const hum = tenor && note.bar >= 17 && note.bar <= 21;
+                const solo = note.pitch === 'C#5';
+                const level = solo ? 0.19 : 0.07;
+                const gain = audio.createGain();
+                gain.connect(output);
+                gain.gain.setValueAtTime(0, start);
+                gain.gain.linearRampToValueAtTime(level, start + Math.min(0.12, length * 0.3));
+                gain.gain.linearRampToValueAtTime(level * 0.85, start + length * 0.9);
+                gain.gain.linearRampToValueAtTime(0, start + length + 0.09);
+                for (const cents of solo ? [0] : [-5, 0, 3]) {
+                    const tone = audio.createOscillator();
+                    tone.setPeriodicWave(vowel(note.midi, hum));
+                    tone.frequency.value = 440 * 2 ** ((note.midi - 69) / 12);
+                    tone.detune.value = cents + staff - 1.5;
+                    if (!(tenor && (note.bar === 7 || (note.bar >= 22 && note.bar <= 24))))
+                        vibrato.connect(tone.detune);
+                    tone.connect(gain);
+                    tone.start(start);
+                    tone.stop(start + length + 0.1);
+                    sources.push(tone);
+                }
+            }
+
+            // Measure and relative level. The bass text comes forward over the final sustained chord.
+            const dynamics = [
+                [1, 0.34],
+                [4, 0.47],
+                [5, 0.8],
+                [7, 0.35],
+                [8, 0.45],
+                [10.5, 1],
+                [11.9, 0.32],
+                [12, 0.57],
+                [14, 0.83],
+                [15.9, 0.38],
+                [16.5, 1],
+                [17, 0.37],
+                [19, 0.35],
+                [20.5, 0.59],
+                [22, 0.38],
+                [25, 0.59],
+                [26, 0.81],
+                [29, 1],
+                [31, 1.13],
+                [33, 1.12],
+                [34, 0.9],
+                [36, 0.57],
+                [37.5, 0.95],
+                [39, 0.52],
+                [41, 0.44],
+                [42.5, 0.36],
+                [43, 0.07],
+            ];
+            function schedulePart(notes, staff, origin) {
+                const channel = audio.createGain();
+                const volume = audio.createGain();
+                const pan = audio.createStereoPanner();
+                pan.pan.value = [-0.42, -0.14, 0.14, 0.42][staff];
+                volume.connect(channel).connect(pan);
+                pan.connect(room);
+                pan.connect(audio.destination);
+                channels.push(channel);
+                const vibrato = audio.createOscillator();
+                vibrato.frequency.value = 4.7 + staff * 0.17;
+                const depth = audio.createGain();
+                depth.gain.value = 6;
+                vibrato.connect(depth);
+                vibrato.start(origin);
+                vibrato.stop(origin + (duration - position) / rate + 0.2);
+                sources.push(vibrato);
+
+                let lastTime = 0,
+                    lastLevel = 0;
+                for (const [bar, value] of dynamics) {
+                    const time = barStart(bar);
+                    const level =
+                        value *
+                        (staff === 3 && bar >= 39 ? 1.9 : staff < 2 && bar >= 39 ? 0.74 : 1);
+                    if (time > position) {
+                        if (lastTime <= position)
+                            volume.gain.setValueAtTime(
+                                lastLevel +
+                                    ((level - lastLevel) * (position - lastTime)) /
+                                        (time - lastTime),
+                                origin
+                            );
+                        volume.gain.linearRampToValueAtTime(
+                            level,
+                            origin + (time - position) / rate
+                        );
+                    }
+                    lastLevel = level;
+                    lastTime = time;
+                }
+                for (const note of notes)
+                    if (note.end > position) sing(note, staff, volume, depth, origin);
+            }
+            const $ = (selector) => document.querySelector(selector);
+            const chapters = [
+                [
+                    1,
+                    'The first breath',
+                    'All four parts start on G. The basses step down while the tenors hold still. Listen for the voices pulling apart on “striving” as the tenors divide.',
+                ],
+                [
+                    12,
+                    'The image of a rose',
+                    'The opening G returns. A quick run of triplets leads to two statements of “rose.” The basses enter first each time, then the tenors fill in the chord.',
+                ],
+                [
+                    17,
+                    'A clock starts ticking',
+                    'The basses answer in a chant beneath a mix of humming and “oo.” In measure 22 the tenors start marking time above one long bass note.',
+                ],
+                [
+                    26,
+                    'A whole spring',
+                    'Over a low G, the tenors sing “by your love” twice. The second statement grows louder. The voices overlap as the poem names the returning flowers.',
+                ],
+                [
+                    36,
+                    'The sun rises',
+                    'Listen for Bass II climbing out of the low register in measure 39. Above the held chord, two tenor trios and a final soloist enter one after another.',
+                ],
+            ];
+            const seek = $('#seek');
+            const play = $('#play');
+            const muted = new Set();
+            let soloist = null;
+            let position = 0,
+                rate = 1,
+                origin = 0,
+                frame = 0;
+            const percent = (time) => (100 * time) / duration + '%';
+            function clock(time) {
+                const whole = Math.floor(time);
+                return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+            }
+
+            function mix() {
+                parts.forEach((notes, i) => {
+                    const audible = soloist === null ? !muted.has(i) : soloist === i;
+                    const track = $('.controls').children[i];
+                    const mute = track.firstElementChild;
+                    mute.setAttribute('aria-pressed', String(audible));
+                    mute.querySelector('use').setAttribute(
+                        'href',
+                        audible ? '#speaker' : '#silent'
+                    );
+                    track.lastElementChild.setAttribute('aria-pressed', String(soloist === i));
+                    $('.graph').children[i].style.opacity = audible ? 1 : 0.2;
+                    if (channels[i])
+                        channels[i].gain.setTargetAtTime(+audible, audio.currentTime, 0.012);
+                });
+            }
+
+            function drawPart(notes, i) {
+                const name = ['Tenor I', 'Tenor II', 'Bass I', 'Bass II'][i];
+                const color = ['#ffbb89', '#e7a4c7', '#9ac1ff', '#76ddcd'][i];
+                const track = document.createElement('div');
+                track.className = 'track flex';
+                track.style.setProperty('--color', color);
+                const [voice, numeral] = name.split(' ');
+                track.innerHTML = `
+                    <button aria-label="${name}" title="Toggle ${name}">
+                        <svg aria-hidden="true"><use/></svg>
+                        <span>${voice[0]}<span class="long">${voice.slice(1)}</span> ${numeral}</span>
+                    </button>
+                    <button class="solo" aria-label="Solo ${name}" title="Solo ${name}">S</button>`;
+                track.firstElementChild.onclick = () => {
+                    if (soloist !== null) {
+                        muted.clear();
+                        parts.forEach((_, index) => {
+                            if (index !== soloist) muted.add(index);
+                        });
+                        soloist = null;
+                    }
+                    if (muted.has(i)) muted.delete(i);
+                    else muted.add(i);
+                    mix();
+                };
+                track.lastElementChild.onclick = () => {
+                    soloist = soloist === i ? null : i;
+                    mix();
+                };
+                $('.controls small').before(track);
+                const lane = document.createElement('div');
+                lane.className = 'lane';
+                lane.style.setProperty('--color', color);
+                const pitches = notes.map((n) => n.midi);
+                const low = Math.min(...pitches),
+                    high = Math.max(...pitches);
+                for (const note of notes) {
+                    const line = document.createElement('i');
+                    line.className = 'note';
+                    line.style.left = percent(note.start);
+                    line.style.width = 'calc(' + percent(note.end - note.start) + ' - 1px)';
+                    line.style.top = 10 + (80 * (high - note.midi)) / (high - low) + '%';
+                    lane.append(line);
+                    note.line = line;
+                }
+                $('.ruler').before(lane);
+            }
+
+            function show(time) {
+                seek.value = time;
+                $('#cursor').style.left = percent(time);
+                const bar = Math.min(
+                    42,
+                    1 + Math.floor(seconds.findLastIndex((t) => t <= time) / ticksPerBar)
+                );
+                const chapter = chapters.findLastIndex((c) => c[0] <= bar);
+                const label = clock(time === duration ? Math.round(time) : time);
+                if ($('#elapsed').value !== label) $('#elapsed').value = label;
+                if ($('#bar').textContent !== String(bar) || !$('#title').textContent) {
+                    $('#bar').textContent = bar;
+                    $('#number').textContent = '0' + (chapter + 1);
+                    $('#title').textContent = chapters[chapter][1];
+                    document
+                        .querySelectorAll('.chapter')
+                        .forEach((row, i) => row.classList.toggle('current', i === chapter));
+                }
+                seek.setAttribute('aria-valuetext', label + ', measure ' + bar);
+                for (const notes of parts)
+                    for (const note of notes) {
+                        const active = time >= note.start && time < note.end && frame !== 0;
+                        if (note.active === active) continue;
+                        note.active = active;
+                        note.line.classList.toggle('live', active);
+                    }
+            }
+
+            function currentTime() {
+                if (!frame) return position;
+                return Math.min(
+                    duration,
+                    position + Math.max(0, audio.currentTime - origin) * rate
+                );
+            }
+
+            function pause() {
+                position = currentTime();
+                cancelAnimationFrame(frame);
+                frame = 0;
+                for (const channel of channels)
+                    channel.gain.setTargetAtTime(0, audio.currentTime, 0.01);
+                for (const source of sources) source.stop(audio.currentTime + 0.05);
+                sources = [];
+                channels = [];
+                play.setAttribute('aria-label', 'Play');
+                show(position);
+            }
+
+            function animate() {
+                const time = currentTime();
+                if (time >= duration) return pause();
+                show(time);
+                frame = requestAnimationFrame(animate);
+            }
+
+            function start() {
+                try {
+                    if (!audio) setupAudio();
+                    $('[role=alert]').hidden = true;
+                    audio.resume().catch(playbackError);
+                    if (position >= duration) position = 0;
+                    origin = audio.currentTime + 0.06;
+                    parts.forEach((part, i) => schedulePart(part, i, origin));
+                    mix();
+                    play.setAttribute('aria-label', 'Pause');
+                    frame = requestAnimationFrame(animate);
+                } catch (error) {
+                    playbackError(error);
+                }
+            }
+
+            function playbackError(error) {
+                console.error(error);
+                pause();
+                $('[role=alert]').hidden = false;
+            }
+
+            function jump(time, resume) {
+                pause();
+                position = time;
+                show(time);
+                if (resume && time < duration) start();
+            }
+
+            parts.forEach(drawPart);
+            mix();
+            seek.max = duration;
+            $('#total').textContent = clock(Math.round(duration));
+            for (let measure = 1; measure <= 42; measure += 4) {
+                const marker = document.createElement('span');
+                marker.style.left = percent(barStart(measure));
+                marker.innerHTML = '<b>' + measure + '</b>';
+                $('.ruler').append(marker);
+            }
+            chapters.forEach(([bar, name, description], i) => {
+                const end = (chapters[i + 1]?.[0] ?? 43) - 1;
+                const row = document.createElement('div');
+                row.className = 'chapter';
+                row.innerHTML = `<button class="stamp" aria-label="Play ${name}" data-bar="${bar}"><svg aria-hidden="true"><use href="#triangle"/></svg>${clock(barStart(bar))}</button><div><h3>${name}</h3><small>Measures ${bar}–${end}</small></div><p>${description}</p>`;
+                $('#guide').append(row);
+            });
+            show(0);
+
+            play.onclick = () => (frame ? pause() : start());
+            $('#restart').onclick = () => jump(0, !!frame);
+            $('select').onchange = (event) => {
+                const resume = !!frame;
+                pause();
+                rate = Number(event.target.value);
+                if (resume) start();
+            };
+            let scrubbing = false;
+            seek.oninput = () => {
+                const time = seek.valueAsNumber;
+                if (frame) {
+                    scrubbing = true;
+                    pause();
+                }
+                position = time;
+                show(position);
+            };
+            seek.onchange = () => {
+                if (scrubbing && position < duration) start();
+                scrubbing = false;
+            };
+            seek.onkeydown = (event) => {
+                const bar = Math.floor(
+                    seconds.findLastIndex((t) => t <= currentTime()) / ticksPerBar
+                );
+                const target = {
+                    ArrowLeft: barStart(Math.max(1, bar)),
+                    ArrowRight: barStart(Math.min(43, bar + 2)),
+                    Home: 0,
+                    End: duration,
+                }[event.key];
+                if (target === undefined) return;
+                event.preventDefault();
+                jump(target, !!frame);
+            };
+            for (const button of document.querySelectorAll('[data-bar]')) {
+                button.onclick = () => {
+                    jump(barStart(Number(button.dataset.bar)), true);
+                    if ($('.panel').getBoundingClientRect().top < 0) {
+                        play.focus({ preventScroll: true });
+                        $('.panel').scrollIntoView({ block: 'nearest' });
+                    }
+                };
+            }
+            for (const tab of document.querySelectorAll('.tabs button')) {
+                tab.onclick = () => {
+                    for (const button of tab.parentElement.children) {
+                        button.setAttribute('aria-pressed', String(button === tab));
+                        $('#' + button.getAttribute('aria-controls')).hidden = button !== tab;
+                    }
+                };
+            }
+            // A stippled sunrise above successive ridgelines.
+            function paintDawn() {
+                const canvas = $('#dawn');
+                const w = canvas.clientWidth,
+                    h = canvas.clientHeight;
+                const scale = Math.min(devicePixelRatio, 2);
+                canvas.width = w * scale;
+                canvas.height = h * scale;
+                const ctx = canvas.getContext('2d');
+                ctx.scale(scale, scale);
+                const mobile = w <= 650;
+                const x = mobile ? w * 0.76 : w / 2 + Math.min(w * 0.27, 343);
+                const y = mobile ? 107 : 163;
+                const radius = mobile ? 47 : Math.min(87, w * 0.086);
+                let seed = 55;
+                const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+                const glow = ctx.createRadialGradient(x, y, 0, x, y, radius * 6.7);
+                for (const [stop, color] of [
+                    [0, '#ffb976'],
+                    [0.2, '#df805d'],
+                    [0.39, '#865363'],
+                    [0.67, '#333350'],
+                    [1, '#0c1420'],
+                ])
+                    glow.addColorStop(stop, color);
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, w, h);
+                for (let i = 0; i < w * 0.21; i++) {
+                    ctx.fillStyle = 'rgba(255,235,205,' + random() * 0.72 + ')';
+                    ctx.beginPath();
+                    ctx.arc(random() * w, random() * y, random() * 0.95, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.strokeStyle = '#ffe6b951';
+                ctx.lineWidth = 0.65;
+                for (const r of [1.2, 1.29, 1.78, 2.4]) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, r * radius, 0, 2 * Math.PI);
+                    ctx.stroke();
+                }
+                const sun = ctx.createLinearGradient(0, y - radius, 0, y + radius);
+                sun.addColorStop(0, '#fff3bd');
+                sun.addColorStop(1, '#ffb269');
+                ctx.fillStyle = sun;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, 2 * Math.PI);
+                ctx.fill();
+                for (let i = 0; i < 8; i++) {
+                    const dx = x - radius * (1.05 + random() * 1.66),
+                        dy = y - radius * (0.23 + random() * 0.85);
+                    const size = radius * (0.052 + random() * 0.064);
+                    ctx.strokeStyle = '#291e2f';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(dx - size, dy - size * 0.4);
+                    ctx.quadraticCurveTo(dx - size * 0.3, dy - size * 0.3, dx, dy);
+                    ctx.quadraticCurveTo(
+                        dx + size * 0.25,
+                        dy - size * 0.6,
+                        dx + size,
+                        dy - size * 0.7
+                    );
+                    ctx.stroke();
+                }
+                const colors = ['#b56d62', '#8e5261', '#623f5c', '#413551', '#282942', '#141f32'];
+                colors.forEach((color, n) => {
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.moveTo(0, h);
+                    let noise = 0;
+                    for (let j = 0; j <= w; j++) {
+                        const t = (j - x) / radius;
+                        noise = noise * 0.94 + random() * 1.9 - 0.95;
+                        const ridge =
+                            0.22 +
+                            n * 0.25 -
+                            0.26 * Math.abs(t) +
+                            0.21 * Math.sin(2 * t + 2.5 * n) +
+                            0.06 * Math.cos(5 * t + n) +
+                            0.04 * Math.sin(10 * t) +
+                            0.03 * Math.cos(17 * t + n);
+                        const top = y + radius * Math.max(-0.92 + n * 0.16, ridge) + noise;
+                        ctx.lineTo(j, top);
+                        if (n >= 4 && random() < 0.32)
+                            ctx.lineTo(j + 0.5, top - random() * (n === 5 ? 10 : 4));
+                    }
+                    ctx.lineTo(w, h);
+                    ctx.fill();
+                });
+                const grain = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < grain.data.length; i += 4) {
+                    const delta = (random() - 0.5) * 27;
+                    for (let j = 0; j < 3; j++) grain.data[i + j] += delta;
+                }
+                ctx.putImageData(grain, 0, 0);
+                const shade = ctx.createLinearGradient(x - radius * (mobile ? 3.9 : 4.9), 0, x, 0);
+                shade.addColorStop(0, '#0c1420');
+                shade.addColorStop(0.48, mobile ? '#0c142060' : '#0c1420cf');
+                shade.addColorStop(1, '#0c142000');
+                ctx.fillStyle = shade;
+                ctx.fillRect(0, 0, w, h);
+                const fade = ctx.createLinearGradient(
+                    0,
+                    y - (mobile ? 18 : 0),
+                    0,
+                    mobile ? 214 : h
+                );
+                fade.addColorStop(0, '#0c142000');
+                fade.addColorStop(1, '#0c1420');
+                ctx.fillStyle = fade;
+                ctx.fillRect(0, 0, w, h);
+            }
+            new ResizeObserver(paintDawn).observe($('#dawn'));
+        </script>
+    </body>
+</html>
