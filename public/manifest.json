@@ -31,6 +31,13 @@
     "categories": ["utilities", "productivity"],
     "shortcuts": [
         {
+            "name": "The Rewaking",
+            "short_name": "The Rewaking",
+            "description": "Listen to the choir and explore the score.",
+            "url": "/tools/the-rewaking/",
+            "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+        },
+        {
             "name": "Anchor Alarm",
             "short_name": "Anchor Alarm",
             "description": "Monitor your swing radius while the screen stays on.",

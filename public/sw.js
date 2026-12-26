@@ -1,7 +1,7 @@
 // Service Worker for Keeler Tools PWA
 // Version: 1.2.15
 
-const CACHE_VERSION = 'v31';
+const CACHE_VERSION = 'v32';
 const CACHE_NAME = `keeler-tools-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline/';
 
@@ -12,6 +12,7 @@ const PRECACHE_URLS = [
     '/aurora.webp',
     '/fonts/space-grotesk.woff2',
     '/learnings/',
+    '/tools/the-rewaking/',
     '/tools/anchor-alarm/',
     '/tools/bohemia-tides/',
     '/tools/random-picker/',

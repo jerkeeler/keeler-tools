@@ -9,6 +9,15 @@ export interface Tool {
 
 export const tools: Tool[] = [
     {
+        id: 'the-rewaking',
+        title: 'The Rewaking',
+        description:
+            'Hear each voice in Augusta Read Thomas’s choral setting of a poem by William Carlos Williams.',
+        path: '/tools/the-rewaking',
+        createdAt: '2026-12-26T11:19:04-05:00',
+        emoji: '🎶',
+    },
+    {
         id: 'anchor-alarm',
         title: 'Anchor Alarm',
         description: 'Watch your swing radius with GPS and replay your boat’s track.',

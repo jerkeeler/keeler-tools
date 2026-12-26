@@ -1,4 +1,8 @@
 export const toolIcons: Record<string, { color: string; path: string }> = {
+    'the-rewaking': {
+        color: '#ffc68e',
+        path: 'M5 4h4V3h5V2h4V1h1v14h-1v1h-1v1h-4v-1h-1v-3h1v-1h4V6h-3v1H9v1H7v9H6v1H5v1H1v-1H0v-3h1v-1h4z',
+    },
     'anchor-alarm': {
         color: 'var(--color-brand)',
         path: 'M8 0h4v1h1v4h-1v1h-1v2h4v2h-4v7h2v-1h2v-2h-1v-2h5v5h-2v-1h-1v2h-3v1h-2v1H9v-1H7v-1H4v-2H3v1H1v-5h5v2H5v2h2v1h2v-7H5V8h4V6H8V5H7V1h1z M9 2v2h2V2z',
